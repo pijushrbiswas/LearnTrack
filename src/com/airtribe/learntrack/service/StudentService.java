@@ -2,19 +2,18 @@ package com.airtribe.learntrack.service;
 
 import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.repository.StudentRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service class for managing Student operations.
  * Contains business logic for CRUD operations on students.
- * Demonstrates separation of concerns: service layer handles logic,
- * UI layer handles presentation.
+ * Demonstrates the Service layer pattern using Repository for data access.
  */
 public class StudentService {
-    private List<Student> students = new ArrayList<>();
+    private StudentRepository studentRepository = new StudentRepository();
 
     /**
      * Adds a new student to the system.
@@ -23,7 +22,7 @@ public class StudentService {
     public Student addStudent(String firstName, String lastName, String email, String batch) {
         int studentId = IdGenerator.getNextStudentId();
         Student student = new Student(studentId, firstName, lastName, email, batch);
-        students.add(student);
+        studentRepository.save(student);
         return student;
     }
 
@@ -34,7 +33,7 @@ public class StudentService {
     public Student addStudent(String firstName, String lastName, String batch) {
         int studentId = IdGenerator.getNextStudentId();
         Student student = new Student(studentId, firstName, lastName, batch);
-        students.add(student);
+        studentRepository.save(student);
         return student;
     }
 
@@ -43,32 +42,25 @@ public class StudentService {
      * Throws EntityNotFoundException if student not found.
      */
     public Student getStudentById(int studentId) throws EntityNotFoundException {
-        for (Student student : students) {
-            if (student.getId() == studentId) {
-                return student;
-            }
+        Student student = studentRepository.findById(studentId);
+        if (student == null) {
+            throw new EntityNotFoundException("Student with ID " + studentId + " not found.");
         }
-        throw new EntityNotFoundException("Student with ID " + studentId + " not found.");
+        return student;
     }
 
     /**
      * Returns all students in the system.
      */
     public List<Student> getAllStudents() {
-        return new ArrayList<>(students);
+        return studentRepository.findAll();
     }
 
     /**
      * Returns all active students.
      */
     public List<Student> getAllActiveStudents() {
-        List<Student> activeStudents = new ArrayList<>();
-        for (Student student : students) {
-            if (student.isActive()) {
-                activeStudents.add(student);
-            }
-        }
-        return activeStudents;
+        return studentRepository.findAllActive();
     }
 
     /**
@@ -81,6 +73,7 @@ public class StudentService {
         student.setLastName(lastName);
         student.setEmail(email);
         student.setBatch(batch);
+        studentRepository.update(student);
         return student;
     }
 
@@ -91,6 +84,7 @@ public class StudentService {
     public void deactivateStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
         student.setActive(false);
+        studentRepository.update(student);
     }
 
     /**
@@ -99,6 +93,7 @@ public class StudentService {
     public void activateStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
         student.setActive(true);
+        studentRepository.update(student);
     }
 
     /**
@@ -107,20 +102,20 @@ public class StudentService {
      */
     public void deleteStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
-        students.remove(student);
+        studentRepository.delete(student);
     }
 
     /**
      * Returns the total number of students.
      */
     public int getTotalStudentCount() {
-        return students.size();
+        return studentRepository.count();
     }
 
     /**
      * Returns the number of active students.
      */
     public int getActiveStudentCount() {
-        return getAllActiveStudents().size();
+        return studentRepository.countActive();
     }
 }

@@ -1,18 +1,20 @@
 package com.airtribe.learntrack.service;
 
 import com.airtribe.learntrack.entity.Course;
+import com.airtribe.learntrack.enums.CourseStatus;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.repository.CourseRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service class for managing Course operations.
  * Contains business logic for CRUD operations on courses.
+ * Uses CourseRepository for data access (Repository pattern).
  */
 public class CourseService {
-    private List<Course> courses = new ArrayList<>();
+    private CourseRepository courseRepository = new CourseRepository();
 
     /**
      * Adds a new course to the system.
@@ -20,8 +22,8 @@ public class CourseService {
      */
     public Course addCourse(String courseName, String description, int durationInWeeks) {
         int courseId = IdGenerator.getNextCourseId();
-        Course course = new Course(courseId, courseName, description, durationInWeeks, true);
-        courses.add(course);
+        Course course = new Course(courseId, courseName, description, durationInWeeks, CourseStatus.ACTIVE);
+        courseRepository.save(course);
         return course;
     }
 
@@ -32,7 +34,7 @@ public class CourseService {
     public Course addCourse(String courseName, int durationInWeeks) {
         int courseId = IdGenerator.getNextCourseId();
         Course course = new Course(courseId, courseName, durationInWeeks);
-        courses.add(course);
+        courseRepository.save(course);
         return course;
     }
 
@@ -41,32 +43,25 @@ public class CourseService {
      * Throws EntityNotFoundException if course not found.
      */
     public Course getCourseById(int courseId) throws EntityNotFoundException {
-        for (Course course : courses) {
-            if (course.getId() == courseId) {
-                return course;
-            }
+        Course course = courseRepository.findById(courseId);
+        if (course == null) {
+            throw new EntityNotFoundException("Course with ID " + courseId + " not found.");
         }
-        throw new EntityNotFoundException("Course with ID " + courseId + " not found.");
+        return course;
     }
 
     /**
      * Returns all courses in the system.
      */
     public List<Course> getAllCourses() {
-        return new ArrayList<>(courses);
+        return courseRepository.findAll();
     }
 
     /**
      * Returns all active courses.
      */
     public List<Course> getAllActiveCourses() {
-        List<Course> activeCourses = new ArrayList<>();
-        for (Course course : courses) {
-            if (course.isActive()) {
-                activeCourses.add(course);
-            }
-        }
-        return activeCourses;
+        return courseRepository.findAllActive();
     }
 
     /**
@@ -78,6 +73,7 @@ public class CourseService {
         course.setCourseName(courseName);
         course.setDescription(description);
         course.setDurationInWeeks(durationInWeeks);
+        courseRepository.update(course);
         return course;
     }
 
@@ -86,7 +82,8 @@ public class CourseService {
      */
     public void deactivateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
-        course.setActive(false);
+        course.setStatus(CourseStatus.INACTIVE);
+        courseRepository.update(course);
     }
 
     /**
@@ -94,7 +91,8 @@ public class CourseService {
      */
     public void activateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
-        course.setActive(true);
+        course.setStatus(CourseStatus.ACTIVE);
+        courseRepository.update(course);
     }
 
     /**
@@ -103,20 +101,20 @@ public class CourseService {
      */
     public void deleteCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
-        courses.remove(course);
+        courseRepository.delete(course);
     }
 
     /**
      * Returns the total number of courses.
      */
     public int getTotalCourseCount() {
-        return courses.size();
+        return courseRepository.count();
     }
 
     /**
      * Returns the number of active courses.
      */
     public int getActiveCourseCount() {
-        return getAllActiveCourses().size();
+        return courseRepository.countActive();
     }
 }

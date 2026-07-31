@@ -1,19 +1,21 @@
 package com.airtribe.learntrack.service;
 
 import com.airtribe.learntrack.entity.Enrollment;
+import com.airtribe.learntrack.enums.EnrollmentStatus;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.repository.EnrollmentRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service class for managing Enrollment operations.
  * Contains business logic for managing student-course enrollments.
+ * Uses EnrollmentRepository for data access (Repository pattern).
  */
 public class EnrollmentService {
-    private List<Enrollment> enrollments = new ArrayList<>();
+    private EnrollmentRepository enrollmentRepository = new EnrollmentRepository();
 
     /**
      * Enroll a student in a course.
@@ -21,8 +23,8 @@ public class EnrollmentService {
      */
     public Enrollment enrollStudent(int studentId, int courseId) {
         int enrollmentId = IdGenerator.getNextEnrollmentId();
-        Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, LocalDate.now(), "ACTIVE");
-        enrollments.add(enrollment);
+        Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, LocalDate.now(), EnrollmentStatus.ACTIVE);
+        enrollmentRepository.save(enrollment);
         return enrollment;
     }
 
@@ -32,8 +34,8 @@ public class EnrollmentService {
      */
     public Enrollment enrollStudent(int studentId, int courseId, LocalDate enrollmentDate) {
         int enrollmentId = IdGenerator.getNextEnrollmentId();
-        Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, enrollmentDate, "ACTIVE");
-        enrollments.add(enrollment);
+        Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, enrollmentDate, EnrollmentStatus.ACTIVE);
+        enrollmentRepository.save(enrollment);
         return enrollment;
     }
 
@@ -42,95 +44,70 @@ public class EnrollmentService {
      * Throws EntityNotFoundException if enrollment not found.
      */
     public Enrollment getEnrollmentById(int enrollmentId) throws EntityNotFoundException {
-        for (Enrollment enrollment : enrollments) {
-            if (enrollment.getId() == enrollmentId) {
-                return enrollment;
-            }
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId);
+        if (enrollment == null) {
+            throw new EntityNotFoundException("Enrollment with ID " + enrollmentId + " not found.");
         }
-        throw new EntityNotFoundException("Enrollment with ID " + enrollmentId + " not found.");
+        return enrollment;
     }
 
     /**
      * Gets all enrollments for a specific student.
      */
     public List<Enrollment> getEnrollmentsByStudentId(int studentId) {
-        List<Enrollment> studentEnrollments = new ArrayList<>();
-        for (Enrollment enrollment : enrollments) {
-            if (enrollment.getStudentId() == studentId) {
-                studentEnrollments.add(enrollment);
-            }
-        }
-        return studentEnrollments;
+        return enrollmentRepository.findByStudentId(studentId);
     }
 
     /**
      * Gets all enrollments for a specific course.
      */
     public List<Enrollment> getEnrollmentsByCourseId(int courseId) {
-        List<Enrollment> courseEnrollments = new ArrayList<>();
-        for (Enrollment enrollment : enrollments) {
-            if (enrollment.getCourseId() == courseId) {
-                courseEnrollments.add(enrollment);
-            }
-        }
-        return courseEnrollments;
+        return enrollmentRepository.findByCourseId(courseId);
     }
 
     /**
      * Returns all enrollments in the system.
      */
     public List<Enrollment> getAllEnrollments() {
-        return new ArrayList<>(enrollments);
+        return enrollmentRepository.findAll();
     }
 
     /**
      * Returns all active enrollments.
      */
     public List<Enrollment> getAllActiveEnrollments() {
-        List<Enrollment> activeEnrollments = new ArrayList<>();
-        for (Enrollment enrollment : enrollments) {
-            if ("ACTIVE".equals(enrollment.getStatus())) {
-                activeEnrollments.add(enrollment);
-            }
-        }
-        return activeEnrollments;
+        return enrollmentRepository.findAllActive();
     }
 
     /**
      * Updates the status of an enrollment.
      * Possible statuses: ACTIVE, COMPLETED, CANCELLED
      */
-    public void updateEnrollmentStatus(int enrollmentId, String newStatus) throws EntityNotFoundException {
+    public void updateEnrollmentStatus(int enrollmentId, EnrollmentStatus newStatus) throws EntityNotFoundException {
         Enrollment enrollment = getEnrollmentById(enrollmentId);
         enrollment.setStatus(newStatus);
+        enrollmentRepository.update(enrollment);
     }
 
     /**
      * Marks an enrollment as completed.
      */
     public void completeEnrollment(int enrollmentId) throws EntityNotFoundException {
-        updateEnrollmentStatus(enrollmentId, "COMPLETED");
+        updateEnrollmentStatus(enrollmentId, EnrollmentStatus.COMPLETED);
     }
 
     /**
      * Marks an enrollment as cancelled.
      */
     public void cancelEnrollment(int enrollmentId) throws EntityNotFoundException {
-        updateEnrollmentStatus(enrollmentId, "CANCELLED");
+        updateEnrollmentStatus(enrollmentId, EnrollmentStatus.CANCELLED);
     }
 
     /**
      * Checks if a student is already enrolled in a course.
      */
     public boolean isStudentEnrolledInCourse(int studentId, int courseId) {
-        for (Enrollment enrollment : enrollments) {
-            if (enrollment.getStudentId() == studentId && 
-                enrollment.getCourseId() == courseId && 
-                "ACTIVE".equals(enrollment.getStatus())) {
-                return true;
-            }
-        }
-        return false;
+        return enrollmentRepository.isEnrolled(studentId, courseId);
     }
 
     /**
@@ -138,20 +115,20 @@ public class EnrollmentService {
      */
     public void deleteEnrollment(int enrollmentId) throws EntityNotFoundException {
         Enrollment enrollment = getEnrollmentById(enrollmentId);
-        enrollments.remove(enrollment);
+        enrollmentRepository.delete(enrollment);
     }
 
     /**
      * Returns the total number of enrollments.
      */
     public int getTotalEnrollmentCount() {
-        return enrollments.size();
+        return enrollmentRepository.count();
     }
 
     /**
      * Returns the number of active enrollments.
      */
     public int getActiveEnrollmentCount() {
-        return getAllActiveEnrollments().size();
+        return enrollmentRepository.countActive();
     }
 }

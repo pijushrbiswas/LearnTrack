@@ -1,24 +1,27 @@
 package com.airtribe.learntrack.entity;
 
+import com.airtribe.learntrack.enums.EnrollmentStatus;
 import java.time.LocalDate;
 
 /**
  * Enrollment class representing a student's enrollment in a course.
  * Demonstrates encapsulation and composition (Student and Course references).
+ * Uses EnrollmentStatus enum for type-safe status values.
  */
 public class Enrollment {
     private int id;
     private int studentId;
     private int courseId;
     private LocalDate enrollmentDate;
-    private String status; // e.g., "ACTIVE", "COMPLETED", "CANCELLED"
+    private EnrollmentStatus status;
 
     // Default constructor
     public Enrollment() {
+        this.status = EnrollmentStatus.ACTIVE;
     }
 
     // Parameterized constructor
-    public Enrollment(int id, int studentId, int courseId, LocalDate enrollmentDate, String status) {
+    public Enrollment(int id, int studentId, int courseId, LocalDate enrollmentDate, EnrollmentStatus status) {
         this.id = id;
         this.studentId = studentId;
         this.courseId = courseId;
@@ -32,8 +35,9 @@ public class Enrollment {
         this.studentId = studentId;
         this.courseId = courseId;
         this.enrollmentDate = enrollmentDate;
-        this.status = "ACTIVE";
+        this.status = EnrollmentStatus.ACTIVE;
     }
+
 
     // Getters and Setters (Encapsulation)
     public int getId() {
@@ -68,11 +72,11 @@ public class Enrollment {
         this.enrollmentDate = enrollmentDate;
     }
 
-    public String getStatus() {
+    public EnrollmentStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(EnrollmentStatus status) {
         this.status = status;
     }
 
@@ -83,7 +87,7 @@ public class Enrollment {
                 ", studentId=" + studentId +
                 ", courseId=" + courseId +
                 ", enrollmentDate=" + enrollmentDate +
-                ", status='" + status + '\'' +
+                ", status='" + status.getDisplayName() + '\'' +
                 '}';
     }
 }
