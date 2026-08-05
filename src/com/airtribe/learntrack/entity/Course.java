@@ -1,7 +1,5 @@
 package com.airtribe.learntrack.entity;
 
-import com.airtribe.learntrack.enums.CourseStatus;
-
 /**
  * Course class representing a course offering.
  */
@@ -10,28 +8,29 @@ public class Course {
     private String courseName;
     private String description;
     private int durationInWeeks;
-    private CourseStatus status;
+    private boolean active;
 
     // Default constructor
     public Course() {
-        this.status = CourseStatus.ACTIVE;
+        this.active = true;
+        this.durationInWeeks = 1;
     }
 
     // Parameterized constructor with basic fields
     public Course(int id, String courseName, int durationInWeeks) {
         this.id = id;
         this.courseName = courseName;
-        this.durationInWeeks = durationInWeeks;
-        this.status = CourseStatus.ACTIVE;
+        setDurationInWeeks(durationInWeeks);
+        this.active = true;
     }
 
     // Full parameterized constructor
-    public Course(int id, String courseName, String description, int durationInWeeks, CourseStatus status) {
+    public Course(int id, String courseName, String description, int durationInWeeks, boolean active) {
         this.id = id;
         this.courseName = courseName;
         this.description = description;
-        this.durationInWeeks = durationInWeeks;
-        this.status = status;
+        setDurationInWeeks(durationInWeeks);
+        this.active = active;
     }
 
     // Getters and Setters (Encapsulation)
@@ -64,15 +63,18 @@ public class Course {
     }
 
     public void setDurationInWeeks(int durationInWeeks) {
+        if (durationInWeeks <= 0) {
+            throw new IllegalArgumentException("Duration must be a positive number.");
+        }
         this.durationInWeeks = durationInWeeks;
     }
 
-    public CourseStatus getStatus() {
-        return status;
+    public boolean isActive() {
+        return active;
     }
 
-    public void setStatus(CourseStatus status) {
-        this.status = status;
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     @Override
@@ -82,7 +84,7 @@ public class Course {
                 ", courseName='" + courseName + '\'' +
                 ", description='" + description + '\'' +
                 ", durationInWeeks=" + durationInWeeks +
-                ", status=" + status.getDisplayName() +
+                ", active=" + active +
                 '}';
     }
 }

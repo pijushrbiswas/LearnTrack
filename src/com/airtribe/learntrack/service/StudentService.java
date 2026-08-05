@@ -2,8 +2,9 @@ package com.airtribe.learntrack.service;
 
 import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.exception.InvalidInputException;
 import com.airtribe.learntrack.repository.StudentRepository;
-import com.airtribe.learntrack.util.IdGenerator;
+import com.airtribe.learntrack.util.InputValidator;
 
 import java.util.List;
 
@@ -12,15 +13,23 @@ import java.util.List;
  * Contains business logic for CRUD operations on students.
  */
 public class StudentService {
-    private StudentRepository studentRepository = new StudentRepository();
+    private final StudentRepository studentRepository;
+
+    public StudentService() {
+        this(new StudentRepository());
+    }
+
+    public StudentService(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
+    }
 
     /**
      * Adds a new student to the system.
      * Automatically generates the next student ID.
      */
-    public Student addStudent(String firstName, String lastName, String email, String batch) {
-        int studentId = IdGenerator.getNextStudentId();
-        Student student = new Student(studentId, firstName, lastName, email, batch);
+    public Student addStudent(String firstName, String lastName, String email, String batch) throws InvalidInputException {
+        validateStudentDetails(firstName, lastName, email, batch);
+        Student student = new Student(firstName, lastName, email, batch);
         studentRepository.save(student);
         return student;
     }
@@ -28,9 +37,9 @@ public class StudentService {
     /**
      * Overloaded method: Adds a student without email.
      */
-    public Student addStudent(String firstName, String lastName, String batch) {
-        int studentId = IdGenerator.getNextStudentId();
-        Student student = new Student(studentId, firstName, lastName, batch);
+    public Student addStudent(String firstName, String lastName, String batch) throws InvalidInputException {
+        validateStudentDetails(firstName, lastName, batch);
+        Student student = new Student(firstName, lastName, batch);
         studentRepository.save(student);
         return student;
     }
@@ -65,7 +74,8 @@ public class StudentService {
      * Updates an existing student's information.
      */
     public Student updateStudent(int studentId, String firstName, String lastName, 
-                                 String email, String batch) throws EntityNotFoundException {
+                                 String email, String batch) throws EntityNotFoundException, InvalidInputException {
+        validateStudentDetails(firstName, lastName, email, batch);
         Student student = getStudentById(studentId);
         student.setFirstName(firstName);
         student.setLastName(lastName);
@@ -73,6 +83,22 @@ public class StudentService {
         student.setBatch(batch);
         studentRepository.update(student);
         return student;
+    }
+
+    private void validateStudentDetails(String firstName, String lastName, String batch) throws InvalidInputException {
+        if (!InputValidator.isValidString(firstName)
+                || !InputValidator.isValidString(lastName)
+                || !InputValidator.isValidString(batch)) {
+            throw new InvalidInputException("First name, last name, and batch cannot be empty.");
+        }
+    }
+
+    private void validateStudentDetails(String firstName, String lastName, String email, String batch)
+            throws InvalidInputException {
+        validateStudentDetails(firstName, lastName, batch);
+        if (!InputValidator.isValidEmail(email)) {
+            throw new InvalidInputException("Email must be a valid non-empty email address.");
+        }
     }
 
     /**
@@ -91,14 +117,6 @@ public class StudentService {
         Student student = getStudentById(studentId);
         student.setActive(true);
         studentRepository.update(student);
-    }
-
-    /**
-     * Deletes a student from the system (permanent removal).
-     */
-    public void deleteStudent(int studentId) throws EntityNotFoundException {
-        Student student = getStudentById(studentId);
-        studentRepository.delete(student);
     }
 
     /**

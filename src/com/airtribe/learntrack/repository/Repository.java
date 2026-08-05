@@ -28,11 +28,6 @@ public interface Repository<T, ID> {
     void update(T entity);
 
     /**
-     * Delete an entity
-     */
-    void delete(T entity);
-
-    /**
      * Check if entity exists by ID
      */
     boolean existsById(ID id);

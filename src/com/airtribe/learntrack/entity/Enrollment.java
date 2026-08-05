@@ -2,6 +2,7 @@ package com.airtribe.learntrack.entity;
 
 import com.airtribe.learntrack.enums.EnrollmentStatus;
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * Enrollment class representing a student's enrollment in a course.
@@ -13,27 +14,18 @@ public class Enrollment {
     private LocalDate enrollmentDate;
     private EnrollmentStatus status;
 
-    // Default constructor
-    public Enrollment() {
-        this.status = EnrollmentStatus.ACTIVE;
-    }
-
     // Parameterized constructor
     public Enrollment(int id, int studentId, int courseId, LocalDate enrollmentDate, EnrollmentStatus status) {
         this.id = id;
         this.studentId = studentId;
         this.courseId = courseId;
-        this.enrollmentDate = enrollmentDate;
-        this.status = status;
+        setEnrollmentDate(enrollmentDate);
+        setStatus(status);
     }
 
     // Constructor overloading: Without explicit status (defaults to ACTIVE)
     public Enrollment(int id, int studentId, int courseId, LocalDate enrollmentDate) {
-        this.id = id;
-        this.studentId = studentId;
-        this.courseId = courseId;
-        this.enrollmentDate = enrollmentDate;
-        this.status = EnrollmentStatus.ACTIVE;
+        this(id, studentId, courseId, enrollmentDate, EnrollmentStatus.ACTIVE);
     }
 
 
@@ -67,7 +59,7 @@ public class Enrollment {
     }
 
     public void setEnrollmentDate(LocalDate enrollmentDate) {
-        this.enrollmentDate = enrollmentDate;
+        this.enrollmentDate = Objects.requireNonNull(enrollmentDate, "Enrollment date cannot be null.");
     }
 
     public EnrollmentStatus getStatus() {
@@ -75,7 +67,7 @@ public class Enrollment {
     }
 
     public void setStatus(EnrollmentStatus status) {
-        this.status = status;
+        this.status = Objects.requireNonNull(status, "Enrollment status cannot be null.");
     }
 
     @Override

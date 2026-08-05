@@ -16,10 +16,33 @@ public class InputValidator {
     }
 
     /**
-     * Validates that a string is a valid email address (basic validation).
+     * Validates that a string has a basic email structure.
      */
     public static boolean isValidEmail(String email) {
-        return isValidString(email) && email.contains("@") && email.contains(".");
+        if (!isValidString(email)) {
+            return false;
+        }
+
+        String trimmedEmail = email.trim();
+        int atIndex = trimmedEmail.indexOf('@');
+
+        if (atIndex <= 0 || atIndex != trimmedEmail.lastIndexOf('@')) {
+            return false;
+        }
+
+        String localPart = trimmedEmail.substring(0, atIndex);
+        String domainPart = trimmedEmail.substring(atIndex + 1);
+
+        if (localPart.isEmpty() || domainPart.isEmpty() || domainPart.startsWith(".") || domainPart.endsWith(".")) {
+            return false;
+        }
+
+        int dotIndex = domainPart.indexOf('.');
+        if (dotIndex <= 0 || dotIndex == domainPart.length() - 1) {
+            return false;
+        }
+
+        return !trimmedEmail.contains("..") && !trimmedEmail.contains(" ");
     }
 
     /**
@@ -41,6 +64,10 @@ public class InputValidator {
      * Returns null if parsing fails.
      */
     public static Integer parseInteger(String input) {
+        if (input == null) {
+            return null;
+        }
+
         try {
             return Integer.parseInt(input.trim());
         } catch (NumberFormatException e) {

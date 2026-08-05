@@ -4,6 +4,10 @@ import com.airtribe.learntrack.entity.Course;
 import com.airtribe.learntrack.entity.Enrollment;
 import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.exception.InvalidInputException;
+import com.airtribe.learntrack.repository.CourseRepository;
+import com.airtribe.learntrack.repository.EnrollmentRepository;
+import com.airtribe.learntrack.repository.StudentRepository;
 import com.airtribe.learntrack.service.CourseService;
 import com.airtribe.learntrack.service.EnrollmentService;
 import com.airtribe.learntrack.service.StudentService;
@@ -17,9 +21,13 @@ import java.util.Scanner;
  * Main class with menu-driven console UI for LearnTrack application.
  */
 public class Main {
-    private static StudentService studentService = new StudentService();
-    private static CourseService courseService = new CourseService();
-    private static EnrollmentService enrollmentService = new EnrollmentService();
+    private static StudentRepository studentRepository = new StudentRepository();
+    private static CourseRepository courseRepository = new CourseRepository();
+    private static EnrollmentRepository enrollmentRepository = new EnrollmentRepository();
+    private static StudentService studentService = new StudentService(studentRepository);
+    private static CourseService courseService = new CourseService(courseRepository);
+    private static EnrollmentService enrollmentService =
+            new EnrollmentService(enrollmentRepository, studentService, courseService);
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -81,8 +89,7 @@ public class Main {
             System.out.println("4. Update Student");
             System.out.println("5. Deactivate Student");
             System.out.println("6. Activate Student");
-            System.out.println("7. Delete Student");
-            System.out.println("8. Back to Main Menu");
+            System.out.println("7. Back to Main Menu");
             System.out.print("Enter your choice: ");
 
             String choice = scanner.nextLine().trim();
@@ -107,9 +114,6 @@ public class Main {
                         activateStudent();
                         break;
                     case "7":
-                        deleteStudent();
-                        break;
-                    case "8":
                         back = true;
                         break;
                     default:
@@ -131,15 +135,13 @@ public class Main {
         System.out.print("Enter batch: ");
         String batch = scanner.nextLine().trim();
 
-        if (!InputValidator.isValidString(firstName) || !InputValidator.isValidString(lastName) ||
-            !InputValidator.isValidString(batch)) {
-            System.out.println("Error: First name, last name, and batch cannot be empty.");
-            return;
+        try {
+            Student student = studentService.addStudent(firstName, lastName, email, batch);
+            System.out.println("Student added successfully!");
+            System.out.println("Student ID: " + student.getId());
+        } catch (InvalidInputException e) {
+            System.out.println("Error: " + e.getMessage());
         }
-
-        Student student = studentService.addStudent(firstName, lastName, email, batch);
-        System.out.println("Student added successfully!");
-        System.out.println("Student ID: " + student.getId());
     }
 
     private static void viewAllStudents() {
@@ -199,7 +201,7 @@ public class Main {
 
             studentService.updateStudent(studentId, firstName, lastName, email, batch);
             System.out.println("Student updated successfully!");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | InvalidInputException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
@@ -240,24 +242,6 @@ public class Main {
         }
     }
 
-    private static void deleteStudent() {
-        System.out.print("Enter student ID to delete: ");
-        String input = scanner.nextLine().trim();
-        Integer studentId = InputValidator.parseInteger(input);
-
-        if (studentId == null) {
-            System.out.println("Error: Invalid student ID format.");
-            return;
-        }
-
-        try {
-            studentService.deleteStudent(studentId);
-            System.out.println("Student deleted successfully!");
-        } catch (EntityNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
-
     // ==================== Course Management ====================
     private static void courseManagementMenu() {
         boolean back = false;
@@ -269,8 +253,7 @@ public class Main {
             System.out.println("4. Update Course");
             System.out.println("5. Deactivate Course");
             System.out.println("6. Activate Course");
-            System.out.println("7. Delete Course");
-            System.out.println("8. Back to Main Menu");
+            System.out.println("7. Back to Main Menu");
             System.out.print("Enter your choice: ");
 
             String choice = scanner.nextLine().trim();
@@ -295,9 +278,6 @@ public class Main {
                         activateCourse();
                         break;
                     case "7":
-                        deleteCourse();
-                        break;
-                    case "8":
                         back = true;
                         break;
                     default:
@@ -317,20 +297,19 @@ public class Main {
         System.out.print("Enter duration (weeks): ");
         String durationInput = scanner.nextLine().trim();
 
-        if (!InputValidator.isValidString(courseName) || !InputValidator.isValidString(description)) {
-            System.out.println("Error: Course name and description cannot be empty.");
-            return;
-        }
-
         Integer duration = InputValidator.parseInteger(durationInput);
-        if (duration == null || duration <= 0) {
+        if (duration == null) {
             System.out.println("Error: Duration must be a positive number.");
             return;
         }
 
-        Course course = courseService.addCourse(courseName, description, duration);
-        System.out.println("Course added successfully!");
-        System.out.println("Course ID: " + course.getId());
+        try {
+            Course course = courseService.addCourse(courseName, description, duration);
+            System.out.println("Course added successfully!");
+            System.out.println("Course ID: " + course.getId());
+        } catch (InvalidInputException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void viewAllCourses() {
@@ -386,14 +365,14 @@ public class Main {
             String durationInput = scanner.nextLine().trim();
 
             Integer duration = InputValidator.parseInteger(durationInput);
-            if (duration == null || duration <= 0) {
+            if (duration == null) {
                 System.out.println("Error: Duration must be a positive number.");
                 return;
             }
 
             courseService.updateCourse(courseId, courseName, description, duration);
             System.out.println("Course updated successfully!");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | InvalidInputException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
@@ -434,24 +413,6 @@ public class Main {
         }
     }
 
-    private static void deleteCourse() {
-        System.out.print("Enter course ID to delete: ");
-        String input = scanner.nextLine().trim();
-        Integer courseId = InputValidator.parseInteger(input);
-
-        if (courseId == null) {
-            System.out.println("Error: Invalid course ID format.");
-            return;
-        }
-
-        try {
-            courseService.deleteCourse(courseId);
-            System.out.println("Course deleted successfully!");
-        } catch (EntityNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
-
     // ==================== Enrollment Management ====================
     private static void enrollmentManagementMenu() {
         boolean back = false;
@@ -463,8 +424,7 @@ public class Main {
             System.out.println("4. View Course Enrollments");
             System.out.println("5. Complete Enrollment");
             System.out.println("6. Cancel Enrollment");
-            System.out.println("7. Delete Enrollment");
-            System.out.println("8. Back to Main Menu");
+            System.out.println("7. Back to Main Menu");
             System.out.print("Enter your choice: ");
 
             String choice = scanner.nextLine().trim();
@@ -489,9 +449,6 @@ public class Main {
                         cancelEnrollment();
                         break;
                     case "7":
-                        deleteEnrollment();
-                        break;
-                    case "8":
                         back = true;
                         break;
                     default:
@@ -523,18 +480,10 @@ public class Main {
         }
 
         try {
-            studentService.getStudentById(studentId);
-            courseService.getCourseById(courseId);
-
-            if (enrollmentService.isStudentEnrolledInCourse(studentId, courseId)) {
-                System.out.println("Error: Student is already enrolled in this course.");
-                return;
-            }
-
             Enrollment enrollment = enrollmentService.enrollStudent(studentId, courseId);
             System.out.println("Student enrolled successfully!");
             System.out.println("Enrollment ID: " + enrollment.getId());
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | InvalidInputException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
@@ -622,7 +571,7 @@ public class Main {
         try {
             enrollmentService.completeEnrollment(enrollmentId);
             System.out.println("Enrollment marked as completed!");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | InvalidInputException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
@@ -640,26 +589,9 @@ public class Main {
         try {
             enrollmentService.cancelEnrollment(enrollmentId);
             System.out.println("Enrollment cancelled successfully!");
-        } catch (EntityNotFoundException e) {
+        } catch (EntityNotFoundException | InvalidInputException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
 
-    private static void deleteEnrollment() {
-        System.out.print("Enter enrollment ID to delete: ");
-        String input = scanner.nextLine().trim();
-        Integer enrollmentId = InputValidator.parseInteger(input);
-
-        if (enrollmentId == null) {
-            System.out.println("Error: Invalid enrollment ID format.");
-            return;
-        }
-
-        try {
-            enrollmentService.deleteEnrollment(enrollmentId);
-            System.out.println("Enrollment deleted successfully!");
-        } catch (EntityNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-    }
 }

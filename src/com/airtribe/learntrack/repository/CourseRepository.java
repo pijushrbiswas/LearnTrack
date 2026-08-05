@@ -1,9 +1,9 @@
 package com.airtribe.learntrack.repository;
 
 import com.airtribe.learntrack.entity.Course;
-import com.airtribe.learntrack.enums.CourseStatus;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Repository for Course entity.
@@ -20,7 +20,7 @@ public class CourseRepository implements Repository<Course, Integer> {
     @Override
     public Course findById(Integer courseId) {
         for (Course course : courses) {
-            if (course.getId() == courseId) {
+            if (courseId != null && Objects.equals(course.getId(), courseId)) {
                 return course;
             }
         }
@@ -35,17 +35,13 @@ public class CourseRepository implements Repository<Course, Integer> {
     @Override
     public void update(Course course) {
         Course existing = findById(course.getId());
-        if (existing != null) {
-            existing.setCourseName(course.getCourseName());
-            existing.setDescription(course.getDescription());
-            existing.setDurationInWeeks(course.getDurationInWeeks());
-            existing.setStatus(course.getStatus());
+        if (existing == null) {
+            throw new IllegalArgumentException("Course with ID " + course.getId() + " not found.");
         }
-    }
-
-    @Override
-    public void delete(Course course) {
-        courses.remove(course);
+        existing.setCourseName(course.getCourseName());
+        existing.setDescription(course.getDescription());
+        existing.setDurationInWeeks(course.getDurationInWeeks());
+        existing.setActive(course.isActive());
     }
 
     @Override
@@ -59,7 +55,7 @@ public class CourseRepository implements Repository<Course, Integer> {
     public List<Course> findAllActive() {
         List<Course> activeCourses = new ArrayList<>();
         for (Course course : courses) {
-            if (course.getStatus() == CourseStatus.ACTIVE) {
+            if (course.isActive()) {
                 activeCourses.add(course);
             }
         }
@@ -72,7 +68,7 @@ public class CourseRepository implements Repository<Course, Integer> {
     public List<Course> findAllInactive() {
         List<Course> inactiveCourses = new ArrayList<>();
         for (Course course : courses) {
-            if (course.getStatus() == CourseStatus.INACTIVE) {
+            if (!course.isActive()) {
                 inactiveCourses.add(course);
             }
         }

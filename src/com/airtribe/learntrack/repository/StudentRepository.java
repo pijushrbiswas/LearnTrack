@@ -3,6 +3,7 @@ package com.airtribe.learntrack.repository;
 import com.airtribe.learntrack.entity.Student;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Repository for Student entity.
@@ -19,7 +20,7 @@ public class StudentRepository implements Repository<Student, Integer> {
     @Override
     public Student findById(Integer studentId) {
         for (Student student : students) {
-            if (student.getId() == studentId) {
+            if (studentId != null && Objects.equals(student.getId(), studentId)) {
                 return student;
             }
         }
@@ -34,18 +35,14 @@ public class StudentRepository implements Repository<Student, Integer> {
     @Override
     public void update(Student student) {
         Student existing = findById(student.getId());
-        if (existing != null) {
-            existing.setFirstName(student.getFirstName());
-            existing.setLastName(student.getLastName());
-            existing.setEmail(student.getEmail());
-            existing.setBatch(student.getBatch());
-            existing.setActive(student.isActive());
+        if (existing == null) {
+            throw new IllegalArgumentException("Student with ID " + student.getId() + " not found.");
         }
-    }
-
-    @Override
-    public void delete(Student student) {
-        students.remove(student);
+        existing.setFirstName(student.getFirstName());
+        existing.setLastName(student.getLastName());
+        existing.setEmail(student.getEmail());
+        existing.setBatch(student.getBatch());
+        existing.setActive(student.isActive());
     }
 
     @Override

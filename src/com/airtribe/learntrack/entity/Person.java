@@ -9,10 +9,6 @@ public class Person {
     private String lastName;
     private String email;
 
-    // Default constructor
-    public Person() {
-    }
-
     // Parameterized constructor
     public Person(int id, String firstName, String lastName, String email) {
         this.id = id;
@@ -24,10 +20,6 @@ public class Person {
     // Getters and Setters (Encapsulation)
     public int getId() {
         return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getFirstName() {
@@ -59,7 +51,32 @@ public class Person {
      * This method demonstrates polymorphism - it can be overridden in child classes.
      */
     public String getDisplayName() {
-        return firstName + " " + lastName;
+        String safeFirstName = firstName == null ? "" : firstName.trim();
+        String safeLastName = lastName == null ? "" : lastName.trim();
+
+        if (safeFirstName.isEmpty() && safeLastName.isEmpty()) {
+            return "Unknown";
+        }
+        if (safeFirstName.isEmpty()) {
+            return safeLastName;
+        }
+        if (safeLastName.isEmpty()) {
+            return safeFirstName;
+        }
+        return safeFirstName + " " + safeLastName;
+    }
+
+    protected String getMaskedEmail() {
+        if (email == null || email.trim().isEmpty()) {
+            return "(not set)";
+        }
+
+        int atIndex = email.indexOf('@');
+        if (atIndex <= 0) {
+            return "***";
+        }
+
+        return email.charAt(0) + "***" + email.substring(atIndex);
     }
 
     @Override
@@ -68,7 +85,7 @@ public class Person {
                 "id=" + id +
                 ", firstName='" + firstName + '\'' +
                 ", lastName='" + lastName + '\'' +
-                ", email='" + email + '\'' +
+                ", email='" + getMaskedEmail() + '\'' +
                 '}';
     }
 }

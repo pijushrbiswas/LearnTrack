@@ -1,8 +1,11 @@
 package com.airtribe.learntrack.service;
 
+import com.airtribe.learntrack.entity.Course;
 import com.airtribe.learntrack.entity.Enrollment;
+import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.enums.EnrollmentStatus;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.exception.InvalidInputException;
 import com.airtribe.learntrack.repository.EnrollmentRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 
@@ -14,27 +17,61 @@ import java.util.List;
  * Contains business logic for managing student-course enrollments.
  */
 public class EnrollmentService {
-    private EnrollmentRepository enrollmentRepository = new EnrollmentRepository();
+    private final EnrollmentRepository enrollmentRepository;
+    private final StudentService studentService;
+    private final CourseService courseService;
+
+    public EnrollmentService() {
+        this(new EnrollmentRepository(), new StudentService(), new CourseService());
+    }
+
+    public EnrollmentService(EnrollmentRepository enrollmentRepository,
+                             StudentService studentService,
+                             CourseService courseService) {
+        this.enrollmentRepository = enrollmentRepository;
+        this.studentService = studentService;
+        this.courseService = courseService;
+    }
 
     /**
      * Enroll a student in a course.
      * Automatically generates enrollment ID and sets current date.
      */
-    public Enrollment enrollStudent(int studentId, int courseId) {
-        int enrollmentId = IdGenerator.getNextEnrollmentId();
-        Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, LocalDate.now(), EnrollmentStatus.ACTIVE);
-        enrollmentRepository.save(enrollment);
-        return enrollment;
+    public Enrollment enrollStudent(int studentId, int courseId) throws EntityNotFoundException, InvalidInputException {
+        return enrollStudent(studentId, courseId, LocalDate.now());
     }
 
     /**
      * Overloaded method: Enroll a student with explicit enrollment date.
      */
-    public Enrollment enrollStudent(int studentId, int courseId, LocalDate enrollmentDate) {
+    public Enrollment enrollStudent(int studentId, int courseId, LocalDate enrollmentDate)
+            throws EntityNotFoundException, InvalidInputException {
+        validateEnrollmentEligibility(studentId, courseId);
+        if (enrollmentDate == null) {
+            throw new InvalidInputException("Enrollment date cannot be null.");
+        }
+
         int enrollmentId = IdGenerator.getNextEnrollmentId();
         Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, enrollmentDate, EnrollmentStatus.ACTIVE);
         enrollmentRepository.save(enrollment);
         return enrollment;
+    }
+
+    private void validateEnrollmentEligibility(int studentId, int courseId)
+            throws EntityNotFoundException, InvalidInputException {
+        Student student = studentService.getStudentById(studentId);
+        if (!student.isActive()) {
+            throw new InvalidInputException("Student with ID " + studentId + " is inactive and cannot be enrolled.");
+        }
+
+        Course course = courseService.getCourseById(courseId);
+        if (!course.isActive()) {
+            throw new InvalidInputException("Course with ID " + courseId + " is inactive and cannot accept enrollments.");
+        }
+
+        if (enrollmentRepository.hasActiveEnrollment(studentId, courseId)) {
+            throw new InvalidInputException("Student is already enrolled in this course.");
+        }
     }
 
     /**
@@ -81,8 +118,16 @@ public class EnrollmentService {
      * Updates the status of an enrollment.
      * Possible statuses: ACTIVE, COMPLETED, CANCELLED
      */
-    public void updateEnrollmentStatus(int enrollmentId, EnrollmentStatus newStatus) throws EntityNotFoundException {
+    public void updateEnrollmentStatus(int enrollmentId, EnrollmentStatus newStatus)
+            throws EntityNotFoundException, InvalidInputException {
         Enrollment enrollment = getEnrollmentById(enrollmentId);
+        if (newStatus == null) {
+            throw new InvalidInputException("Enrollment status cannot be null.");
+        }
+        if (enrollment.getStatus() != EnrollmentStatus.ACTIVE && enrollment.getStatus() != newStatus) {
+            throw new InvalidInputException(
+                    "Only active enrollments can change status. Current status: " + enrollment.getStatus().getDisplayName());
+        }
         enrollment.setStatus(newStatus);
         enrollmentRepository.update(enrollment);
     }
@@ -90,30 +135,22 @@ public class EnrollmentService {
     /**
      * Marks an enrollment as completed.
      */
-    public void completeEnrollment(int enrollmentId) throws EntityNotFoundException {
+    public void completeEnrollment(int enrollmentId) throws EntityNotFoundException, InvalidInputException {
         updateEnrollmentStatus(enrollmentId, EnrollmentStatus.COMPLETED);
     }
 
     /**
      * Marks an enrollment as cancelled.
      */
-    public void cancelEnrollment(int enrollmentId) throws EntityNotFoundException {
+    public void cancelEnrollment(int enrollmentId) throws EntityNotFoundException, InvalidInputException {
         updateEnrollmentStatus(enrollmentId, EnrollmentStatus.CANCELLED);
     }
 
     /**
      * Checks if a student is already enrolled in a course.
      */
-    public boolean isStudentEnrolledInCourse(int studentId, int courseId) {
-        return enrollmentRepository.isEnrolled(studentId, courseId);
-    }
-
-    /**
-     * Deletes an enrollment from the system.
-     */
-    public void deleteEnrollment(int enrollmentId) throws EntityNotFoundException {
-        Enrollment enrollment = getEnrollmentById(enrollmentId);
-        enrollmentRepository.delete(enrollment);
+    public boolean hasActiveEnrollmentInCourse(int studentId, int courseId) {
+        return enrollmentRepository.hasActiveEnrollment(studentId, courseId);
     }
 
     /**

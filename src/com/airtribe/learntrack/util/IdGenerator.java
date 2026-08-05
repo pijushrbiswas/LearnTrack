@@ -33,33 +33,4 @@ public class IdGenerator {
         return ++enrollmentIdCounter;
     }
 
-    /**
-     * Resets all ID counters (useful for testing).
-     */
-    public static void resetAllCounters() {
-        studentIdCounter = 100;
-        courseIdCounter = 200;
-        enrollmentIdCounter = 300;
-    }
-
-    /**
-     * Returns the current student ID counter without incrementing.
-     */
-    public static int getCurrentStudentIdCounter() {
-        return studentIdCounter;
-    }
-
-    /**
-     * Returns the current course ID counter without incrementing.
-     */
-    public static int getCurrentCourseIdCounter() {
-        return courseIdCounter;
-    }
-
-    /**
-     * Returns the current enrollment ID counter without incrementing.
-     */
-    public static int getCurrentEnrollmentIdCounter() {
-        return enrollmentIdCounter;
-    }
 }

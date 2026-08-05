@@ -1,5 +1,7 @@
 package com.airtribe.learntrack.entity;
 
+import com.airtribe.learntrack.util.IdGenerator;
+
 /**
  * Student class extending Person.
  */
@@ -7,28 +9,19 @@ public class Student extends Person {
     private String batch;
     private boolean active;
 
-    // Default constructor
-    public Student() {
-        this.active = true;
-    }
-
     // Constructor overloading: Constructor with basic info (no email)
-    public Student(int id, String firstName, String lastName, String batch) {
-        super(id, firstName, lastName, null);
-        this.batch = batch;
-        this.active = true;
+    public Student(String firstName, String lastName, String batch) {
+        this(firstName, lastName, null, batch);
     }
 
     // Constructor overloading: Constructor with all fields including email
-    public Student(int id, String firstName, String lastName, String email, String batch) {
-        super(id, firstName, lastName, email);
-        this.batch = batch;
-        this.active = true;
+    public Student(String firstName, String lastName, String email, String batch) {
+        this(firstName, lastName, email, batch, true);
     }
 
     // Full parameterized constructor
-    public Student(int id, String firstName, String lastName, String email, String batch, boolean active) {
-        super(id, firstName, lastName, email);
+    public Student(String firstName, String lastName, String email, String batch, boolean active) {
+        super(IdGenerator.getNextStudentId(), firstName, lastName, email);
         this.batch = batch;
         this.active = active;
     }
@@ -56,7 +49,11 @@ public class Student extends Person {
      */
     @Override
     public String getDisplayName() {
-        return super.getDisplayName() + " [Batch: " + batch + "]";
+        String displayName = super.getDisplayName();
+        if (batch == null || batch.trim().isEmpty()) {
+            return displayName;
+        }
+        return displayName + " [Batch: " + batch + "]";
     }
 
     @Override
@@ -65,7 +62,7 @@ public class Student extends Person {
                 "id=" + getId() +
                 ", firstName='" + getFirstName() + '\'' +
                 ", lastName='" + getLastName() + '\'' +
-                ", email='" + getEmail() + '\'' +
+                ", email='" + getMaskedEmail() + '\'' +
                 ", batch='" + batch + '\'' +
                 ", active=" + active +
                 '}';

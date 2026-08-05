@@ -4,6 +4,7 @@ import com.airtribe.learntrack.entity.Enrollment;
 import com.airtribe.learntrack.enums.EnrollmentStatus;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Repository for Enrollment entity.
@@ -20,7 +21,7 @@ public class EnrollmentRepository implements Repository<Enrollment, Integer> {
     @Override
     public Enrollment findById(Integer enrollmentId) {
         for (Enrollment enrollment : enrollments) {
-            if (enrollment.getId() == enrollmentId) {
+            if (enrollmentId != null && Objects.equals(enrollment.getId(), enrollmentId)) {
                 return enrollment;
             }
         }
@@ -35,17 +36,13 @@ public class EnrollmentRepository implements Repository<Enrollment, Integer> {
     @Override
     public void update(Enrollment enrollment) {
         Enrollment existing = findById(enrollment.getId());
-        if (existing != null) {
-            existing.setStudentId(enrollment.getStudentId());
-            existing.setCourseId(enrollment.getCourseId());
-            existing.setEnrollmentDate(enrollment.getEnrollmentDate());
-            existing.setStatus(enrollment.getStatus());
+        if (existing == null) {
+            throw new IllegalArgumentException("Enrollment with ID " + enrollment.getId() + " not found.");
         }
-    }
-
-    @Override
-    public void delete(Enrollment enrollment) {
-        enrollments.remove(enrollment);
+        existing.setStudentId(enrollment.getStudentId());
+        existing.setCourseId(enrollment.getCourseId());
+        existing.setEnrollmentDate(enrollment.getEnrollmentDate());
+        existing.setStatus(enrollment.getStatus());
     }
 
     @Override
@@ -95,7 +92,7 @@ public class EnrollmentRepository implements Repository<Enrollment, Integer> {
     /**
      * Check if a student is already enrolled in a course
      */
-    public boolean isEnrolled(int studentId, int courseId) {
+    public boolean hasActiveEnrollment(int studentId, int courseId) {
         for (Enrollment enrollment : enrollments) {
             if (enrollment.getStudentId() == studentId && 
                 enrollment.getCourseId() == courseId && 

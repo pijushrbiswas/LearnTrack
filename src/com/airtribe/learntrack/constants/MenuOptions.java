@@ -23,8 +23,7 @@ public class MenuOptions {
     public static final String STUDENT_MENU_UPDATE = "4. Update Student";
     public static final String STUDENT_MENU_DEACTIVATE = "5. Deactivate Student";
     public static final String STUDENT_MENU_ACTIVATE = "6. Activate Student";
-    public static final String STUDENT_MENU_DELETE = "7. Delete Student";
-    public static final String STUDENT_MENU_BACK = "8. Back to Main Menu";
+    public static final String STUDENT_MENU_BACK = "7. Back to Main Menu";
 
     // Course Management Menu
     public static final String COURSE_MENU_TITLE = "--- Course Management ---";
@@ -34,8 +33,7 @@ public class MenuOptions {
     public static final String COURSE_MENU_UPDATE = "4. Update Course";
     public static final String COURSE_MENU_DEACTIVATE = "5. Deactivate Course";
     public static final String COURSE_MENU_ACTIVATE = "6. Activate Course";
-    public static final String COURSE_MENU_DELETE = "7. Delete Course";
-    public static final String COURSE_MENU_BACK = "8. Back to Main Menu";
+    public static final String COURSE_MENU_BACK = "7. Back to Main Menu";
 
     // Enrollment Management Menu
     public static final String ENROLLMENT_MENU_TITLE = "--- Enrollment Management ---";
@@ -45,8 +43,7 @@ public class MenuOptions {
     public static final String ENROLLMENT_MENU_VIEW_COURSE = "4. View Course Enrollments";
     public static final String ENROLLMENT_MENU_COMPLETE = "5. Complete Enrollment";
     public static final String ENROLLMENT_MENU_CANCEL = "6. Cancel Enrollment";
-    public static final String ENROLLMENT_MENU_DELETE = "7. Delete Enrollment";
-    public static final String ENROLLMENT_MENU_BACK = "8. Back to Main Menu";
+    public static final String ENROLLMENT_MENU_BACK = "7. Back to Main Menu";
 
     // Input Prompts
     public static final String PROMPT_CHOICE = "Enter your choice: ";

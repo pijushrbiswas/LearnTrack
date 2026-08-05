@@ -1,10 +1,11 @@
 package com.airtribe.learntrack.service;
 
 import com.airtribe.learntrack.entity.Course;
-import com.airtribe.learntrack.enums.CourseStatus;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
+import com.airtribe.learntrack.exception.InvalidInputException;
 import com.airtribe.learntrack.repository.CourseRepository;
 import com.airtribe.learntrack.util.IdGenerator;
+import com.airtribe.learntrack.util.InputValidator;
 
 import java.util.List;
 
@@ -13,15 +14,24 @@ import java.util.List;
  * Contains business logic for CRUD operations on courses.
  */
 public class CourseService {
-    private CourseRepository courseRepository = new CourseRepository();
+    private final CourseRepository courseRepository;
+
+    public CourseService() {
+        this(new CourseRepository());
+    }
+
+    public CourseService(CourseRepository courseRepository) {
+        this.courseRepository = courseRepository;
+    }
 
     /**
      * Adds a new course to the system.
      * Automatically generates the next course ID.
      */
-    public Course addCourse(String courseName, String description, int durationInWeeks) {
+    public Course addCourse(String courseName, String description, int durationInWeeks) throws InvalidInputException {
+        validateCourseDetails(courseName, description, durationInWeeks);
         int courseId = IdGenerator.getNextCourseId();
-        Course course = new Course(courseId, courseName, description, durationInWeeks, CourseStatus.ACTIVE);
+        Course course = new Course(courseId, courseName, description, durationInWeeks, true);
         courseRepository.save(course);
         return course;
     }
@@ -29,7 +39,8 @@ public class CourseService {
     /**
      * Overloaded method: Adds a course with minimal information.
      */
-    public Course addCourse(String courseName, int durationInWeeks) {
+    public Course addCourse(String courseName, int durationInWeeks) throws InvalidInputException {
+        validateCourseNameAndDuration(courseName, durationInWeeks);
         int courseId = IdGenerator.getNextCourseId();
         Course course = new Course(courseId, courseName, durationInWeeks);
         courseRepository.save(course);
@@ -66,7 +77,9 @@ public class CourseService {
      * Updates an existing course's information.
      */
     public Course updateCourse(int courseId, String courseName, 
-                               String description, int durationInWeeks) throws EntityNotFoundException {
+                               String description, int durationInWeeks)
+            throws EntityNotFoundException, InvalidInputException {
+        validateCourseDetails(courseName, description, durationInWeeks);
         Course course = getCourseById(courseId);
         course.setCourseName(courseName);
         course.setDescription(description);
@@ -75,12 +88,30 @@ public class CourseService {
         return course;
     }
 
+    private void validateCourseDetails(String courseName, String description, int durationInWeeks)
+            throws InvalidInputException {
+        validateCourseNameAndDuration(courseName, durationInWeeks);
+        if (!InputValidator.isValidString(description)) {
+            throw new InvalidInputException("Course description cannot be empty.");
+        }
+    }
+
+    private void validateCourseNameAndDuration(String courseName, int durationInWeeks) throws InvalidInputException {
+        if (!InputValidator.isValidString(courseName)) {
+            throw new InvalidInputException("Course name cannot be empty.");
+        }
+
+        if (durationInWeeks <= 0) {
+            throw new InvalidInputException("Duration must be a positive number.");
+        }
+    }
+
     /**
      * Deactivates a course.
      */
     public void deactivateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
-        course.setStatus(CourseStatus.INACTIVE);
+        course.setActive(false);
         courseRepository.update(course);
     }
 
@@ -89,16 +120,8 @@ public class CourseService {
      */
     public void activateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
-        course.setStatus(CourseStatus.ACTIVE);
+        course.setActive(true);
         courseRepository.update(course);
-    }
-
-    /**
-     * Deletes a course from the system (permanent removal).
-     */
-    public void deleteCourse(int courseId) throws EntityNotFoundException {
-        Course course = getCourseById(courseId);
-        courseRepository.delete(course);
     }
 
     /**
