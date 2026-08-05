@@ -2,7 +2,6 @@ package com.airtribe.learntrack.enums;
 
 /**
  * Enum representing the possible statuses of a course.
- * Demonstrates use of enums for fixed values instead of booleans.
  */
 public enum CourseStatus {
     ACTIVE("Active"),

@@ -2,7 +2,6 @@ package com.airtribe.learntrack.entity;
 
 /**
  * Base class representing a Person in the system.
- * Demonstrates inheritance and encapsulation principles.
  */
 public class Person {
     private int id;

@@ -11,7 +11,6 @@ import java.util.List;
 /**
  * Service class for managing Course operations.
  * Contains business logic for CRUD operations on courses.
- * Uses CourseRepository for data access (Repository pattern).
  */
 public class CourseService {
     private CourseRepository courseRepository = new CourseRepository();
@@ -29,7 +28,6 @@ public class CourseService {
 
     /**
      * Overloaded method: Adds a course with minimal information.
-     * Demonstrates method overloading.
      */
     public Course addCourse(String courseName, int durationInWeeks) {
         int courseId = IdGenerator.getNextCourseId();
@@ -97,7 +95,6 @@ public class CourseService {
 
     /**
      * Deletes a course from the system (permanent removal).
-     * Use deactivateCourse if you want to preserve data.
      */
     public void deleteCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);

@@ -7,7 +7,6 @@ import java.util.List;
 /**
  * Repository for Student entity.
  * Handles all data access operations for students.
- * Demonstrates the Repository pattern - separating data access from business logic.
  */
 public class StudentRepository implements Repository<Student, Integer> {
     private List<Student> students = new ArrayList<>();

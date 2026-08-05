@@ -12,7 +12,6 @@ import java.util.List;
 /**
  * Service class for managing Enrollment operations.
  * Contains business logic for managing student-course enrollments.
- * Uses EnrollmentRepository for data access (Repository pattern).
  */
 public class EnrollmentService {
     private EnrollmentRepository enrollmentRepository = new EnrollmentRepository();
@@ -30,7 +29,6 @@ public class EnrollmentService {
 
     /**
      * Overloaded method: Enroll a student with explicit enrollment date.
-     * Demonstrates method overloading.
      */
     public Enrollment enrollStudent(int studentId, int courseId, LocalDate enrollmentDate) {
         int enrollmentId = IdGenerator.getNextEnrollmentId();

@@ -10,7 +10,6 @@ import java.util.List;
 /**
  * Service class for managing Student operations.
  * Contains business logic for CRUD operations on students.
- * Demonstrates the Service layer pattern using Repository for data access.
  */
 public class StudentService {
     private StudentRepository studentRepository = new StudentRepository();
@@ -28,7 +27,6 @@ public class StudentService {
 
     /**
      * Overloaded method: Adds a student without email.
-     * Demonstrates method overloading.
      */
     public Student addStudent(String firstName, String lastName, String batch) {
         int studentId = IdGenerator.getNextStudentId();
@@ -79,7 +77,6 @@ public class StudentService {
 
     /**
      * Deactivates a student (sets active to false).
-     * This is preferred over deletion to maintain data integrity.
      */
     public void deactivateStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
@@ -98,7 +95,6 @@ public class StudentService {
 
     /**
      * Deletes a student from the system (permanent removal).
-     * Use deactivateStudent if you want to preserve data.
      */
     public void deleteStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);

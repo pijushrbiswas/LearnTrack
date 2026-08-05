@@ -1,72 +1,57 @@
 # LearnTrack - Setup Instructions
 
-## JDK Installation & Configuration
+## JDK Setup
 
-### JDK Version Used
-- **Version**: Java 11 (LTS) or higher
-- **Vendor**: OpenJDK (recommended) or Oracle JDK
+**Required**: Java 11+ (OpenJDK or Oracle JDK)
 
-### Installation Steps (macOS)
-
+### macOS
 ```bash
-# Using Homebrew
 brew install openjdk
-
-# Verify installation
 java -version
 javac -version
 ```
 
-### Installation Steps (Windows)
+### Windows
+1. Download from [Oracle JDK](https://www.oracle.com/java/technologies/downloads/)
+2. Set `JAVA_HOME` environment variable
+3. Add `%JAVA_HOME%\bin` to PATH
+4. Verify: `java -version`
 
-1. Download from [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) or [OpenJDK](https://openjdk.java.net/)
-2. Run the installer and follow the installation wizard
-3. Set `JAVA_HOME` environment variable:
-   - Right-click "This PC" → Properties → Advanced system settings → Environment Variables
-   - Create new variable: `JAVA_HOME = C:\Program Files\Java\jdk-11` (adjust version as needed)
-4. Add to PATH: `%JAVA_HOME%\bin`
-
-### Installation Steps (Linux)
-
+### Linux (Ubuntu/Debian)
 ```bash
-# Ubuntu/Debian
 sudo apt-get install openjdk-11-jdk
-
-# Fedora/RHEL
-sudo dnf install java-11-openjdk-devel
-
-# Verify
 java -version
 javac -version
 ```
 
-## Compiling and Running LearnTrack
+## Compilation
 
-### Using IDE (IntelliJ IDEA recommended)
+### Using IDE
+1. Open project in IntelliJ/Eclipse
+2. Mark `src` as Sources Root
+3. Right-click Main.java → Run
 
-1. Open the project in IntelliJ IDEA
-2. Mark `src` folder as Sources Root
-3. Right-click on `Main.java` → Run or click the Run button
-4. To compile: Build → Build Project (Ctrl+F9)
+### Command Line
 
-### Using Terminal
-
+**Linux/macOS** (bash 4+):
 ```bash
-# Navigate to project root
 cd /path/to/LearnTrack
-
-# Compile all Java files
+mkdir -p bin
 javac -d bin src/com/airtribe/learntrack/**/*.java
-
-# Run the application
 java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
-## Hello World Verification
+**Windows**:
+```batch
+mkdir bin
+javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\repository\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
+java -cp bin com.airtribe.learntrack.ui.Main
+```
 
-Create a simple `HelloWorld.java` in the project root:
+## Verify Setup
 
 ```java
+// HelloWorld.java
 public class HelloWorld {
     public static void main(String[] args) {
         System.out.println("Hello, Java World!");
@@ -80,34 +65,13 @@ javac HelloWorld.java
 java HelloWorld
 ```
 
-Expected output:
-```
-Hello, Java World!
-```
-
-## Project Structure
-
-```
-LearnTrack/
-├── src/
-│   └── com/airtribe/learntrack/
-│       ├── entity/          (Student, Course, Enrollment, Person)
-│       ├── service/         (StudentService, CourseService, EnrollmentService)
-│       ├── exception/       (Custom exceptions)
-│       ├── util/            (IdGenerator, InputValidator)
-│       └── ui/              (Main.java - Console UI)
-├── bin/                     (Compiled .class files)
-├── docs/                    (Documentation)
-└── README.md               (Project overview)
-```
+Expected output: `Hello, Java World!`
 
 ## Troubleshooting
 
-**Issue**: `javac: command not found`
-- **Solution**: Ensure JAVA_HOME is set and `bin` directory is in PATH
-
-**Issue**: `Exception in thread "main" java.lang.ClassNotFoundException`
-- **Solution**: Ensure classpath (-cp) includes the correct path to compiled classes
-
-**Issue**: `error: class XXX is public, should be declared in a file named XXX.java`
-- **Solution**: Each public class must be in its own file with matching name
+| Issue | Solution |
+|-------|----------|
+| `javac: command not found` | Ensure JAVA_HOME is in PATH |
+| `ClassNotFoundException` | Check classpath (-cp) points to bin/ directory |
+| `error: class X should be in file X.java` | Each public class must have matching filename |
+| `ModuleNotFoundError` | Ensure all .java files in packages are compiled together |

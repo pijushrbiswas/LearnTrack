@@ -2,7 +2,6 @@ package com.airtribe.learntrack.entity;
 
 /**
  * Student class extending Person.
- * Demonstrates inheritance, constructor overloading, and polymorphism.
  */
 public class Student extends Person {
     private String batch;

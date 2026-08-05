@@ -1,361 +1,137 @@
 # LearnTrack - Student & Course Management System
 
-A console-based Student & Course Management System built with Core Java to demonstrate fundamental object-oriented programming concepts and best practices.
+Core Java console application demonstrating OOP principles, collections, and service-based architecture.
 
-## 📚 Project Overview
+## Features
+- **Student Management**: CRUD operations with encapsulated Person/Student hierarchy
+- **Course Management**: Type-safe enrollment states via CourseStatus enum
+- **Enrollment System**: Composition-based design with EnrollmentStatus enum
+- **Repository Pattern**: Abstract data access layer for scalability
+- **Exception Handling**: Custom exceptions with try-catch blocks
 
-LearnTrack is an educational project designed to teach core Java fundamentals through a practical, real-world application. It allows administrators to manage students, courses, and enrollments through an interactive menu-driven console interface.
-
-### Learning Focus Areas
-- ✅ Core Java syntax and OOP principles
-- ✅ Package structure and access modifiers
-- ✅ Encapsulation, Inheritance, and Polymorphism
-- ✅ Method overloading and constructor overloading
-- ✅ Static members and utility classes
-- ✅ ArrayList for dynamic collections
-- ✅ Exception handling (custom exceptions)
-- ✅ Separation of concerns (Entity → Service → UI)
-- ✅ Menu-driven console applications
-- ✅ Clean code principles
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-LearnTrack/
-├── src/com/airtribe/learntrack/
-│   ├── entity/
-│   │   ├── Person.java          (Base class demonstrating inheritance)
-│   │   ├── Student.java         (Extends Person, shows polymorphism)
-│   │   ├── Course.java          (Encapsulation example)
-│   │   └── Enrollment.java      (Composition example)
-│   ├── service/
-│   │   ├── StudentService.java  (Business logic for students)
-│   │   ├── CourseService.java   (Business logic for courses)
-│   │   └── EnrollmentService.java (Business logic for enrollments)
-│   ├── exception/
-│   │   ├── EntityNotFoundException.java
-│   │   └── InvalidInputException.java
-│   ├── util/
-│   │   ├── IdGenerator.java     (Static ID generation)
-│   │   └── InputValidator.java  (Input validation utilities)
-│   └── ui/
-│       └── Main.java            (Console UI and menu system)
-├── docs/
-│   ├── Setup_Instructions.md    (JDK setup and compilation guide)
-│   ├── JVM_Basics.md            (Understanding JVM, JRE, JDK)
-│   └── Design_Notes.md          (Architecture and design decisions)
-└── README.md                    (This file)
+src/com/airtribe/learntrack/
+├── entity/           → Person (base), Student, Course, Enrollment
+├── service/          → StudentService, CourseService, EnrollmentService
+├── repository/       → Repository<T,ID> interface + implementations
+├── exception/        → EntityNotFoundException, InvalidInputException
+├── constants/        → AppConstants, MenuOptions
+├── enums/            → CourseStatus, EnrollmentStatus
+├── util/             → IdGenerator (static counters), InputValidator
+└── ui/               → Main.java (menu loop)
 ```
 
-## 🚀 Getting Started
+## Compile & Run
 
-### Prerequisites
-- **Java Development Kit (JDK)**: Java 11 or higher
-- **IDE** (Optional): IntelliJ IDEA, Eclipse, or VS Code with Java extension
-
-### Installation & Setup
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/pijushrbiswas/LearnTrack.git
-   cd LearnTrack
-   ```
-
-2. **Compile the project**:
-   ```bash
-   mkdir -p bin
-   javac -d bin src/com/airtribe/learntrack/**/*.java
-   ```
-
-3. **Run the application**:
-   ```bash
-   java -cp bin com.airtribe.learntrack.ui.Main
-   ```
-
-### Using an IDE
-
-1. Open the project in IntelliJ IDEA or your preferred IDE
-2. Mark `src` folder as Sources Root
-3. Right-click on `Main.java` → Run
-4. Interact with the menu-driven interface
-
-For detailed setup instructions, see [docs/Setup_Instructions.md](docs/Setup_Instructions.md)
-
-## 📋 Features
-
-### Student Management
-- ✅ Add new students
-- ✅ View all students (with active/inactive status)
-- ✅ Search student by ID
-- ✅ Update student information
-- ✅ Deactivate/Activate students
-- ✅ Delete students (permanent removal)
-
-### Course Management
-- ✅ Add new courses
-- ✅ View all courses
-- ✅ Search course by ID
-- ✅ Update course information
-- ✅ Activate/Deactivate courses
-- ✅ Delete courses
-
-### Enrollment Management
-- ✅ Enroll a student in a course
-- ✅ View all enrollments
-- ✅ View enrollments by student or course
-- ✅ Mark enrollment as completed
-- ✅ Cancel enrollment
-- ✅ Prevent duplicate enrollments
-
-## 🏗️ Architecture & Design
-
-### Class Hierarchy
-
-```
-                    ┌──────────────┐
-                    │    Person    │
-                    │──────────────│
-                    │ - id: int    │
-                    │ - firstName  │
-                    │ - lastName   │
-                    │ - email      │
-                    └──────────────┘
-                           △
-                           │ extends
-                           │
-                    ┌──────────────┐
-                    │   Student    │
-                    │──────────────│
-                    │ - batch      │
-                    │ - active     │
-                    └──────────────┘
+```bash
+mkdir -p bin
+javac -d bin src/com/airtribe/learntrack/**/*.java
+java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
-### Service Layer Pattern
+## Architecture
 
-```
-┌─────────────────────────────────────────────────┐
-│              Main.java (UI Layer)               │
-│  - Menu navigation                              │
-│  - User input/output                            │
-└──────────────────┬──────────────────────────────┘
-                   │ uses
-        ┌──────────┴──────────┐
-        │                     │
-┌───────▼────────┐  ┌────────▼────────┐
-│StudentService  │  │CourseService    │
-│──────────────  │  │────────────────  │
-│+ addStudent()  │  │+ addCourse()     │
-│+ getStudentById│  │+ getCourseById() │
-│+ updateStudent │  │+ updateCourse()  │
-└────────────────┘  └──────────────────┘
-        │ uses              │ uses
-    ┌───▼────────────────────▼──┐
-    │   Entity Layer            │
-    │ ┌─────────┬──────┐        │
-    │ │ Student │Course│        │
-    │ └─────────┴──────┘        │
-    └──────────────────────────┘
-```
+**5-Layer Design**:
+1. **UI Layer** (Main.java) - Menu navigation
+2. **Service Layer** - Business logic (StudentService, CourseService, EnrollmentService)
+3. **Repository Layer** - Data access abstraction (StudentRepository, CourseRepository, EnrollmentRepository)
+4. **Entity Layer** - Domain objects (Student, Course, Enrollment)
+5. **Cross-cutting** - Constants, Enums, Exceptions, Utils
 
-## 💡 Key OOP Concepts Demonstrated
+## OOP Concepts
 
-### 1. **Encapsulation**
-Private fields with public getters/setters
+**Encapsulation**: Private fields + public accessors
 ```java
 private String firstName;
 public String getFirstName() { return firstName; }
-public void setFirstName(String firstName) { this.firstName = firstName; }
 ```
 
-### 2. **Inheritance**
-Student extends Person, inheriting common attributes
+**Inheritance**: Student extends Person
 ```java
-public class Student extends Person {
-    private String batch;
-    // Inherits: id, firstName, lastName, email
-}
+public class Student extends Person { /* ... */ }
 ```
 
-### 3. **Polymorphism**
-Method overriding - Student specializes `getDisplayName()`
+**Polymorphism**: Method overriding in Student
 ```java
 @Override
 public String getDisplayName() {
-    return super.getDisplayName() + " [Batch: " + batch + "]";
+    return super.getDisplayName() + " [" + batch + "]";
 }
 ```
 
-### 4. **Static Members**
-ID generation using static counters
+**Static Members**: ID counters in IdGenerator
 ```java
-public class IdGenerator {
-    private static int studentIdCounter = 100;
-    
-    public static int getNextStudentId() {
-        return ++studentIdCounter;
-    }
-}
+private static int studentIdCounter = 100;
+public static int getNextStudentId() { return ++studentIdCounter; }
 ```
 
-### 5. **Method Overloading**
-Multiple versions of addStudent with different parameters
+**Method Overloading**: Multiple addStudent() signatures
 ```java
 public Student addStudent(String firstName, String lastName, String batch)
 public Student addStudent(String firstName, String lastName, String email, String batch)
 ```
 
-### 6. **Collections (ArrayList)**
-Dynamic storage of objects
+**Collections**: Type-safe ArrayList with generics
 ```java
-private List<Student> students = new ArrayList<>();
+List<Student> students = new ArrayList<>();
 ```
 
-## 🔍 Exception Handling
+**Enums**: Type-safe status values
+```java
+public enum CourseStatus { ACTIVE("Active"), INACTIVE("Inactive"); }
+public enum EnrollmentStatus { ACTIVE, COMPLETED, CANCELLED; }
+```
 
-The application demonstrates try-catch blocks and custom exceptions:
+## Exception Handling
 
+Custom exceptions with try-catch:
 ```java
 try {
     Student student = studentService.getStudentById(id);
-    System.out.println(student);
 } catch (EntityNotFoundException e) {
-    System.out.println("Error: " + e.getMessage());
+    System.out.println("Student not found: " + e.getMessage());
 }
 ```
 
-Custom exceptions:
-- `EntityNotFoundException` - When a student, course, or enrollment is not found
-- `InvalidInputException` - When input validation fails
+## Repository Pattern
 
-## 📝 Menu System
+Generic `Repository<T, ID>` interface:
+- Abstract data access layer
+- Allows ArrayList→Database migration without service changes
+- Implementations: StudentRepository, CourseRepository, EnrollmentRepository
 
-**Main Menu**
-```
---- Main Menu ---
-1. Student Management
-2. Course Management
-3. Enrollment Management
-4. Exit
-```
+## Design Patterns
 
-Each menu provides CRUD operations with proper error handling and user feedback.
+- **Service Pattern**: Business logic isolation
+- **Repository Pattern**: Data access abstraction (generic interface + implementations)
+- **Composition**: Enrollment composition over inheritance
+- **Dependency Injection**: Services inject repositories
 
-## 💻 Sample Usage
+## Documentation
 
-```
-Add a Student:
-  → Select "1. Student Management"
-  → Select "1. Add Student"
-  → Enter: John (first name)
-  → Enter: Doe (last name)
-  → Enter: john.doe@example.com (email)
-  → Enter: BATCH-2024 (batch)
-  → Student added successfully! Student ID: 101
+- [Setup_Instructions.md](docs/Setup_Instructions.md) - JDK setup, compilation
+- [JVM_Basics.md](docs/JVM_Basics.md) - JVM, JRE, JDK, bytecode
+- [Design_Notes.md](docs/Design_Notes.md) - Architecture, design decisions
 
-Search Student:
-  → Select "1. Student Management"
-  → Select "3. Search Student by ID"
-  → Enter: 101
-  → Displays: Student{id=101, firstName='John', ...}
+## Build & Run
 
-Enroll Student:
-  → Select "3. Enrollment Management"
-  → Select "1. Enroll Student in Course"
-  → Enter: 101 (student ID)
-  → Enter: 201 (course ID)
-  → Student enrolled successfully! Enrollment ID: 301
-```
-
-## 📚 Documentation
-
-- **[Setup_Instructions.md](docs/Setup_Instructions.md)** - JDK installation and compilation guide
-- **[JVM_Basics.md](docs/JVM_Basics.md)** - Understanding JVM, JRE, and JDK
-- **[Design_Notes.md](docs/Design_Notes.md)** - Architecture, design decisions, and OOP principles
-
-## 🧪 Testing
-
-### Manual Testing
-1. Compile: `javac -d bin src/com/airtribe/learntrack/**/*.java`
-2. Run: `java -cp bin com.airtribe.learntrack.ui.Main`
-3. Test all menu options and error scenarios
-
-### Test Scenarios
-- ✅ Add students with/without email
-- ✅ Search by valid and invalid IDs
-- ✅ Update student/course information
-- ✅ Enroll students in courses
-- ✅ Prevent duplicate enrollments
-- ✅ Test invalid inputs (non-numeric IDs, empty names)
-- ✅ Deactivate and reactivate entities
-
-## 🔨 Build & Compilation
-
+**Linux/macOS** (bash 4+):
 ```bash
-# Compile all Java files into bin directory
 javac -d bin src/com/airtribe/learntrack/**/*.java
-
-# Run the application
 java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
-**Note**: The `**` glob pattern requires bash 4+. On Windows, use:
+**Windows**:
 ```bash
-javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
+javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\repository\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
+java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
-## 📊 Marks Breakdown (100 Total)
+## Code Metrics
 
-| Component | Marks | Status |
-|-----------|-------|--------|
-| Environment Setup & JVM Understanding | 10 | ✅ |
-| Package Structure & Basics | 10 | ✅ |
-| Core OOP Implementation (Entities) | 15 | ✅ |
-| Inheritance & Polymorphism | 10 | ✅ |
-| Static & Utility Classes | 15 | ✅ |
-| Menu & Console UI | 25 | ✅ |
-| Exception Handling | 10 | ✅ |
-| Documentation & Clean Code | 5 | ✅ |
-
-## 🎯 Learning Outcomes
-
-After completing this project, you should be comfortable with:
-
-- ✅ Java project structure and packages
-- ✅ Creating classes with proper encapsulation
-- ✅ Using inheritance to model relationships
-- ✅ Implementing polymorphism through method overriding
-- ✅ Method and constructor overloading
-- ✅ Static members for shared state
-- ✅ ArrayList for dynamic data storage
-- ✅ Custom exceptions and try-catch blocks
-- ✅ Building menu-driven console applications
-- ✅ Separation of concerns (Entity → Service → UI)
-- ✅ Clean code principles and best practices
-
-## 🚀 Future Enhancements
-
-- Add file persistence (JSON/CSV)
-- Implement database integration (SQLite/MySQL)
-- Add enum types for enrollment status
-- Create unit tests with JUnit
-- Add search/filter capabilities
-- Implement user authentication
-- Generate reports and statistics
-- Add logging framework
-- Implement input validation with exceptions
-
-## 📄 License
-
-This project is for educational purposes.
-
-## 🤝 Author
-
-**Pijush Biswas**
-
-Repository: [GitHub Link](https://github.com/pijushrbiswas/LearnTrack)
-
----
-
-**Last Updated**: July 31, 2024
-
+- 20 Java files, 9 packages
+- ~2,680 LOC
+- 120+ methods
+- 4 entity classes, 3 services, 4 repositories, 2 custom exceptions, 2 utility classes, 2 enums, 2 constants files, 1 UI class

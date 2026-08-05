@@ -1,172 +1,165 @@
 # LearnTrack - Design Notes
 
-## Project Overview
-LearnTrack is a console-based Student & Course Management System designed to teach core Java fundamentals. This document explains the design decisions, architecture, and key learning concepts implemented in this project.
+## Architecture
 
-## Architecture & Package Structure
-
+**5-Layer Design**:
 ```
-com.airtribe.learntrack/
-├── entity/           → Data models (Student, Course, Enrollment, Person)
-├── service/          → Business logic (StudentService, CourseService, EnrollmentService)
-├── exception/        → Custom exceptions (EntityNotFoundException, InvalidInputException)
-├── util/             → Utility classes (IdGenerator, InputValidator)
-└── ui/               → User interface (Main.java)
+UI (Main.java)
+    ↓ depends on
+Service Layer (StudentService, CourseService, EnrollmentService)
+    ↓ depends on
+Repository Layer (StudentRepository, CourseRepository, EnrollmentRepository)
+    ↓ depends on
+Entity Layer (Person, Student, Course, Enrollment)
+    ↓
+Cross-cutting: Constants, Enums, Exceptions, Utilities
 ```
 
-### Separation of Concerns
-The project follows a clear separation of concerns:
-- **Entity Layer**: Contains data models with getters, setters, and toString methods
-- **Service Layer**: Encapsulates all business logic (CRUD operations, validations)
-- **UI Layer**: Handles user interaction and menu navigation
-- **Utility Layer**: Provides reusable helper functions
+**Layers**:
+- **UI**: Menu navigation, input/output
+- **Service**: Business logic (CRUD, validation)
+- **Repository**: Data access abstraction (generic interface with ArrayList implementation)
+- **Entity**: Domain objects with encapsulation
+- **Cross-cutting**: Constants (MenuOptions, AppConstants), Enums (CourseStatus, EnrollmentStatus), Exceptions, Utils (IdGenerator, InputValidator)
 
-This separation makes the code modular, testable, and maintainable.
+## OOP Concepts
 
----
-
-## OOP Principles Demonstrated
-
-### 1. Encapsulation
-**Where**: All entity classes (Student, Course, Enrollment, Person)
-
-**How**: 
-- Private fields with public getters and setters
-- Example: `private String firstName; public String getFirstName() { ... }`
-- This protects internal state and allows controlled access
-
-**Why**: 
-- Prevents direct modification of object state
-- Allows validation and side effects in setters
-- Hides implementation details
-
-### 2. Inheritance
-**Where**: `Student extends Person`
-
-**How**:
+### Encapsulation
+Private fields + public accessors (getters/setters):
 ```java
-public class Person {
-    protected int id;
-    protected String firstName;
-    // ...
-}
+private String firstName;
+public String getFirstName() { return firstName; }
+public void setFirstName(String firstName) { this.firstName = firstName; }
+```
 
+### Inheritance
+Student extends Person for code reuse:
+```java
 public class Student extends Person {
     private String batch;
-    // ...
+    // Inherits: id, firstName, lastName, email
 }
 ```
 
-**Benefits Gained**:
-- Code reusability: Student inherits id, firstName, lastName, email from Person
-- Hierarchy: Demonstrates IS-A relationship (Student IS-A Person)
-- Constructor chaining with `super()` keyword
-
-### 3. Polymorphism
-**Where**: Method overriding in Student class
-
-**How**: `Student` overrides `getDisplayName()` from `Person`
+Constructor chaining with `super()`:
 ```java
-// Person class
-public String getDisplayName() {
-    return firstName + " " + lastName;
+public Student(int id, String firstName, String lastName, String email, String batch) {
+    super(id, firstName, lastName, email);  // Call parent constructor
+    this.batch = batch;
 }
+```
 
-// Student class
+### Polymorphism
+Method overriding - Student specializes parent behavior:
+```java
 @Override
 public String getDisplayName() {
-    return super.getDisplayName() + " [Batch: " + batch + "]";
+    return super.getDisplayName() + " [" + batch + "]";
 }
 ```
 
-**Why**: Different types behave differently; Student adds batch info to display name
-
-### 4. Method Overloading
-**Where**: Service classes and entity constructors
-
-**Example**: `StudentService.addStudent()` has two versions
+### Static Members
+Shared state across instances (ID counters):
 ```java
+private static int studentIdCounter = 100;  // Shared across all Student instances
+public static int getNextStudentId() { return ++studentIdCounter; }
+```
+
+Enables: `StudentService.getNextStudentId()` without instantiation.
+
+### Method Overloading
+Multiple signatures for same operation:
+```java
+public Student addStudent(String firstName, String lastName, String batch)
 public Student addStudent(String firstName, String lastName, String email, String batch)
-public Student addStudent(String firstName, String lastName, String batch) // no email
 ```
 
-**Why**: Allows flexible API; callers can use minimal or full parameters
+Resolved at compile-time based on parameter types.
 
-### 5. Static Members
-**Where**: `IdGenerator` utility class and service classes
-
-**How**:
-```java
-public class IdGenerator {
-    private static int studentIdCounter = 100;  // shared across all instances
-    
-    public static int getNextStudentId() {
-        return ++studentIdCounter;
-    }
-}
-```
-
-**Why Used**:
-- ID counters should not be instance-specific; they're system-wide
-- Static methods can be called without creating an object
-- Demonstrates understanding of class vs instance variables
-
-### 6. Composition
-**Where**: `Enrollment` class references Student and Course by ID
-
-**How**: Enrollment stores `studentId` and `courseId` rather than full objects
+### Composition
+Enrollment composition over inheritance—stores foreign keys:
 ```java
 private int studentId;
 private int courseId;
 ```
 
-**Why**: 
-- Avoids circular dependencies
-- Maintains loose coupling between classes
-- Realistic database-like design
+Avoids circular dependencies and maintains loose coupling.
 
----
+## Collections & Generics
 
-## Collections Usage
+**ArrayList vs Array**:
+- Dynamic resizing vs fixed size
+- Type-safe with generics: `List<Student> students = new ArrayList<>();`
+- Prevents `ClassCastException` at runtime (compile-time type checking)
+- Built-in methods: `add()`, `remove()`, `contains()`, `isEmpty()`
 
-### ArrayList vs Array
-**Why ArrayList instead of Array**:
-
-1. **Dynamic Size**: ArrayList grows as needed; arrays have fixed size
-   ```java
-   List<Student> students = new ArrayList<>();
-   students.add(new Student(...)); // Can add unlimited students
-   ```
-
-2. **Built-in Methods**: ArrayList provides convenient methods
-   - `add()`, `remove()`, `contains()`, `isEmpty()`
-   - These would require manual implementation with arrays
-
-3. **Type Safety**: ArrayList with generics provides compile-time type checking
-   ```java
-   List<Student> students = new ArrayList<>();  // Type-safe
-   // students.add("invalid string"); // Would not compile
-   ```
-
-4. **Memory Efficiency**: ArrayList optimally manages memory allocation
-
-**Example in Code**:
+**Usage in Repository**:
 ```java
-// StudentService uses ArrayList internally
-private List<Student> students = new ArrayList<>();
-
-// Methods leverage ArrayList functionality
-public List<Student> getAllStudents() {
-    return new ArrayList<>(students); // Returns a copy for immutability
+public class StudentRepository implements Repository<Student, Integer> {
+    private List<Student> students = new ArrayList<>();
 }
 ```
 
----
+## Repository Pattern
+
+**Benefits**:
+- Abstracts data access (ArrayList now, database later)
+- Services don't depend on ArrayList directly
+- Generic interface: `Repository<T, ID>` with CRUD methods
+- Implementations swappable: `StudentRepository`, `DatabaseStudentRepository`, `FileRepository`
+
+**Current Implementations**: In-memory ArrayList
+**Future**: JPA/Hibernate, MongoDB, File I/O
+
+## Enums
+
+**Type Safety**:
+```java
+public enum CourseStatus {
+    ACTIVE("Active"),
+    INACTIVE("Inactive");
+    
+    private final String displayName;
+    CourseStatus(String displayName) { this.displayName = displayName; }
+    public String getDisplayName() { return displayName; }
+}
+```
+
+Replaces `String status` or `boolean active` with compile-time validation.
+
+**Benefits**:
+- Compile-time type safety (no invalid values)
+- Exhaustiveness checking in switch statements
+- Self-documenting code
+
+## Constants
+
+Centralized configuration (AppConstants, MenuOptions):
+
+```java
+public class AppConstants {
+    public static final int ID_STUDENT_START = 100;
+    public static final int ID_COURSE_START = 200;
+    public static final String ERROR_NOT_FOUND = "Entity not found";
+}
+```
+
+- Single source of truth
+- Easy global refactoring
+- Configuration management
 
 ## Exception Handling
 
-### Custom Exceptions
-**EntityNotFoundException**: Thrown when a student, course, or enrollment is not found
+**Custom Exceptions**:
+```java
+public class EntityNotFoundException extends Exception {
+    public EntityNotFoundException(String message) {
+        super(message);
+    }
+}
+```
+
+**Try-Catch Pattern**:
 ```java
 try {
     Student student = studentService.getStudentById(id);
@@ -175,78 +168,66 @@ try {
 }
 ```
 
-**Why Custom Exceptions**:
-- More specific than generic exceptions
+- More specific than generic `Exception`
 - Business domain clarity
-- Better error handling flow
+- Allows fine-grained error handling
 
-### Input Validation Exceptions
-**InvalidInputException**: Thrown for invalid input (e.g., negative duration)
+## Validation
 
-**Exception Handling Pattern**:
+**InputValidator Utility**:
 ```java
-try {
-    // User input parsing
-    Integer duration = InputValidator.parseInteger(input);
-    if (duration == null || duration <= 0) {
-        System.out.println("Error: Invalid input");
-        return;
+public static Integer parseInteger(String input) {
+    try {
+        return Integer.parseInt(input);
+    } catch (NumberFormatException e) {
+        return null;
     }
-} catch (NumberFormatException e) {
-    System.out.println("Error: Could not parse input");
 }
 ```
 
----
+- Centralized validation logic
+- Reusable across application
+- Consistent error handling
 
-## Control Flow
+## Menu-Driven Architecture
 
-### Menu-Driven Architecture
-The application uses nested loops and switch statements for menu navigation:
-
+Loop-based navigation:
 ```java
 boolean running = true;
 while (running) {
-    displayMainMenu();
+    displayMenu();
     String choice = scanner.nextLine();
-    running = handleMainMenuChoice(choice); // Returns false to exit
+    running = handleMenuChoice(choice);  // false to exit
 }
 ```
 
-### Why This Approach**:
-- Familiar to beginners
 - Demonstrates loop control (`while`, nested loops)
 - Shows switch statement usage
-- Real-world application pattern for CLI tools
+- Real-world CLI pattern
 
----
+## Design Decisions
 
-## Key Design Decisions
+| Decision | Rationale | Alternative |
+|----------|-----------|-------------|
+| ArrayList (no DB) | Focus on Core Java OOP | SQLite, MySQL |
+| Static ID counters | Simple, demonstrates static members | UUID, DB sequences |
+| Composition (studentId) | Loose coupling, avoid circular refs | Direct object references |
+| Enum types | Type safety over strings | String-based status |
+| Repository abstraction | Data access separation | Direct ArrayList in services |
+| In-memory only | Learning focus, no persistence | File I/O, database |
 
-### 1. In-Memory Storage
-**Decision**: Use ArrayList instead of database
-**Why**: Focus on core Java OOP, not SQL or persistence
-**Trade-off**: Data is lost when application terminates
+## Key Learning Points
 
-### 2. ID Generation
-**Decision**: Static counters instead of UUID or database sequences
-**Why**: Simple, demonstrates static members, suitable for learning
-**Future**: Could be replaced with UUID or database sequences
-
-### 3. No Delete Cascade
-**Decision**: Enrollments persist even if student/course is deleted
-**Why**: Keeps logic simple for learning purposes
-**Future**: Could implement cascade deletion or soft deletes
-
-### 4. String-Based Enrollment Status
-**Decision**: "ACTIVE", "COMPLETED", "CANCELLED" as strings (not enum)
-**Why**: Enums are advanced; strings work fine for fundamental learning
-**Future**: Could use Java enums for type safety
-
-### 5. Direct Service Access in UI
-**Decision**: Main class creates service instances directly
-**Why**: Demonstrates DI is not needed for small projects
-**Future**: Could implement dependency injection for larger apps
+1. **Layered Architecture**: Separation of concerns (UI → Service → Repository → Entity)
+2. **Generic Interfaces**: Repository<T, ID> for reusability
+3. **Polymorphism**: Abstract behavior specialized in subclasses
+4. **Static Members**: Class-level state vs instance state
+5. **Exception Handling**: Custom exceptions for domain-specific errors
+6. **Collections**: Type-safe ArrayList with generics
+7. **Enums**: Type-safe alternatives to string/boolean constants
+8. **Constants**: Single source of truth for configuration
+9. **Composition**: Foreign keys instead of object embedding
+10. **Validation**: Centralized input checking
 
 ---
 

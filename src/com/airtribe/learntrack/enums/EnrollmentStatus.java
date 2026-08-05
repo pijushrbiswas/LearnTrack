@@ -2,7 +2,6 @@ package com.airtribe.learntrack.enums;
 
 /**
  * Enum representing the possible statuses of an enrollment.
- * Demonstrates use of enums for fixed values instead of strings.
  */
 public enum EnrollmentStatus {
     ACTIVE("Active"),

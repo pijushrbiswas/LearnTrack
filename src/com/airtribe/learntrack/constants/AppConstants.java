@@ -2,7 +2,6 @@ package com.airtribe.learntrack.constants;
 
 /**
  * Application-wide constants for the LearnTrack system.
- * Centralizes configuration values used throughout the application.
  */
 public class AppConstants {
     // Prevent instantiation

@@ -4,8 +4,6 @@ import com.airtribe.learntrack.enums.CourseStatus;
 
 /**
  * Course class representing a course offering.
- * Demonstrates encapsulation with private fields and public getters/setters.
- * Uses CourseStatus enum for type-safe status values.
  */
 public class Course {
     private int id;

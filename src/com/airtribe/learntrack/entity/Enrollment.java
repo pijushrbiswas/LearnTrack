@@ -5,8 +5,6 @@ import java.time.LocalDate;
 
 /**
  * Enrollment class representing a student's enrollment in a course.
- * Demonstrates encapsulation and composition (Student and Course references).
- * Uses EnrollmentStatus enum for type-safe status values.
  */
 public class Enrollment {
     private int id;

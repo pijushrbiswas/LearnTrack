@@ -15,11 +15,6 @@ import java.util.Scanner;
 
 /**
  * Main class with menu-driven console UI for LearnTrack application.
- * Demonstrates:
- * - Menu-based user interaction
- * - Try-catch exception handling
- * - Separation of concerns (UI vs business logic)
- * - Control flow with loops and conditionals
  */
 public class Main {
     private static StudentService studentService = new StudentService();

@@ -2,7 +2,6 @@ package com.airtribe.learntrack.constants;
 
 /**
  * Menu options and prompts for the LearnTrack system.
- * Centralizes all user-facing menu text and options.
  */
 public class MenuOptions {
     // Prevent instantiation

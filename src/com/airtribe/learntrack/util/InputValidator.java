@@ -2,7 +2,6 @@ package com.airtribe.learntrack.util;
 
 /**
  * Utility class for input validation.
- * Demonstrates static methods for common validation tasks.
  */
 public class InputValidator {
     

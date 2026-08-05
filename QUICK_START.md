@@ -1,154 +1,137 @@
-# LearnTrack - Quick Start Guide
+# LearnTrack - Quick Start
 
-## One-Command Setup
+## Build & Run (One Command)
 
+**Linux/macOS**:
 ```bash
-cd /Users/pijush.biswas/IdeaProjects/LearnTrack
-mkdir -p bin
-javac -d bin src/com/airtribe/learntrack/**/*.java
+cd /path/to/LearnTrack
+mkdir -p bin && javac -d bin src/com/airtribe/learntrack/**/*.java && java -cp bin com.airtribe.learntrack.ui.Main
+```
+
+**Windows**:
+```bash
+mkdir bin
+javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\repository\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
 java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
 ## Project Snapshot
 
-### ✅ Completed Features (100%)
+### ✅ Completed (100 marks)
 
-**A. Environment Setup (10 marks)**
-- ✅ JDK installation and configuration
-- ✅ Setup_Instructions.md with compilation steps
-- ✅ JVM_Basics.md explaining JDK/JRE/JVM and bytecode
+**Environment Setup (10 marks)**
+- JDK setup & compilation verified
+- Setup_Instructions.md + JVM_Basics.md
 
-**B. Package Structure (10 marks)**
-- ✅ com.airtribe.learntrack with 6 sub-packages
-- ✅ Proper access modifiers (public, private, default)
-- ✅ Static members in IdGenerator utility
+**Package Structure (10 marks)**
+- 9 packages with proper access modifiers
+- Static ID generation in IdGenerator
 
-**C. Core OOP Implementation (40 marks)**
-- ✅ Person base class with encapsulation
-- ✅ Student extends Person (inheritance)
-- ✅ Course and Enrollment entity classes
-- ✅ Parameterized constructors and constructor overloading
-- ✅ Private fields with public getters/setters
-- ✅ Method overriding (getDisplayName)
+**OOP Implementation (40 marks)**
+- Person (base) → Student (extends) inheritance
+- Course, Enrollment entities with encapsulation
+- Parameterized constructors & constructor overloading
+- Private fields + public accessors
 
-**D. Application Logic & Menu UI (25 marks)**
-- ✅ Menu-driven console interface
-- ✅ Student Management (add, view, search, update, deactivate, activate, delete)
-- ✅ Course Management (full CRUD operations)
-- ✅ Enrollment Management (enroll, view, complete, cancel)
-- ✅ ArrayList for in-memory storage
-- ✅ Graceful error handling and user feedback
+**Application Logic (25 marks)**
+- Menu-driven console UI (Main.java, 500+ LOC)
+- Student: CRUD + activate/deactivate
+- Course: CRUD + activate/deactivate
+- Enrollment: enroll, view, complete, cancel
+- ArrayList for in-memory storage
 
-**E. Exception Handling (10 marks)**
-- ✅ EntityNotFoundException custom exception
-- ✅ InvalidInputException custom exception
-- ✅ Try-catch blocks throughout the application
-- ✅ Input validation and error messages
+**Exception Handling (10 marks)**
+- EntityNotFoundException (custom)
+- InvalidInputException (custom)
+- Try-catch blocks throughout
+- Input validation utility
 
-**F. Documentation & Clean Code (5 marks)**
-- ✅ Comprehensive README.md with class diagrams
-- ✅ Design_Notes.md with architecture decisions
-- ✅ Setup_Instructions.md with compilation guide
-- ✅ Meaningful method and variable names
-- ✅ Small, focused methods
-- ✅ Separation of concerns (Entity → Service → UI)
+**Documentation & Clean Code (5 marks)**
+- README.md with architecture diagrams
+- Design_Notes.md with design decisions
+- Setup_Instructions.md + JVM_Basics.md
+- Clean method names, small focused methods
 
-### 📊 Code Metrics
-- **Total Lines of Code**: 1,551 lines (well-commented)
-- **Java Files**: 12 files organized in 6 packages
-- **Classes**: 12 (4 entities, 3 services, 2 exceptions, 2 utilities, 1 UI)
-- **Methods**: 100+ well-defined methods
-- **Test Status**: ✅ All features tested and working
+### Enterprise Features (Phase 2)
 
-## File Organization
+**Repository Pattern**
+- Generic `Repository<T, ID>` interface
+- StudentRepository, CourseRepository, EnrollmentRepository
+- Scalable architecture (ArrayList → Database)
+
+**Type-Safe Enums**
+- `CourseStatus` (ACTIVE, INACTIVE)
+- `EnrollmentStatus` (ACTIVE, COMPLETED, CANCELLED)
+- `fromString()` converters, `getDisplayName()` methods
+
+**Constants Management**
+- `AppConstants`: Configuration values (ID ranges, messages)
+- `MenuOptions`: All UI text & prompts
+- Single source of truth
+
+### Code Metrics
+
+- 20 Java files, 9 packages, ~2,680 LOC
+- 4 entities, 3 services, 4 repositories
+- 2 custom exceptions, 2 utilities
+- 2 enum types, 2 constant files, 1 UI class
+- 120+ methods total
+- 0 external dependencies (pure Core Java)
+
+## Architecture
 
 ```
-src/com/airtribe/learntrack/
-├── entity/        → 4 files (100+ lines) - Data models
-├── service/       → 3 files (400+ lines) - Business logic
-├── exception/     → 2 files (50+ lines) - Error handling
-├── util/          → 2 files (100+ lines) - Utilities
-└── ui/            → 1 file (500+ lines) - User interface
-
-docs/
-├── Setup_Instructions.md   (80+ lines) - Getting started
-├── JVM_Basics.md          (120+ lines) - Java fundamentals
-└── Design_Notes.md        (320+ lines) - Architecture details
+UI Layer          Main.java (menu loop)
+    ↓
+Service Layer     StudentService, CourseService, EnrollmentService
+    ↓
+Repository Layer  StudentRepository, CourseRepository, EnrollmentRepository
+    ↓
+Entity Layer      Person, Student, Course, Enrollment
+    ↓
+Cross-cutting     Constants, Enums, Exceptions, Utilities
 ```
 
 ## Key Demonstrations
 
-### OOP Principles
-✅ **Encapsulation**: Private fields + public getters/setters
-✅ **Inheritance**: Student extends Person
-✅ **Polymorphism**: Method overriding in Student
-✅ **Method Overloading**: Multiple addStudent() variants
-✅ **Static Members**: IdGenerator with static counters
+| Concept | Example |
+|---------|---------|
+| Inheritance | Student extends Person |
+| Polymorphism | Student.getDisplayName() overrides Person |
+| Encapsulation | private fields + public accessors |
+| Static Members | IdGenerator.getNextStudentId() |
+| Method Overloading | addStudent(firstName, lastName, batch) overloads |
+| Collections | List<Student> students = new ArrayList<>(); |
+| Enums | CourseStatus.ACTIVE, EnrollmentStatus.COMPLETED |
+| Exception Handling | try-catch with EntityNotFoundException |
+| Repository Pattern | Data access abstraction via interface |
+| Constants | MenuOptions, AppConstants for configuration |
 
-### Java Fundamentals
-✅ **Collections**: ArrayList for dynamic storage
-✅ **Exception Handling**: Try-catch with custom exceptions
-✅ **Control Flow**: Loops and conditionals for menus
-✅ **Access Modifiers**: Public, private, proper visibility
-✅ **Type Casting**: String to Integer conversion
+## Documentation Files
 
-### Design Patterns
-✅ **Separation of Concerns**: Entity → Service → UI layers
-✅ **Service Pattern**: Business logic in service classes
-✅ **Singleton Pattern**: IdGenerator static methods
-✅ **Data Transfer Objects**: Entity classes for data
+- [README.md](../README.md) - Project overview & architecture
+- [docs/Setup_Instructions.md](Setup_Instructions.md) - JDK setup & compilation
+- [docs/JVM_Basics.md](JVM_Basics.md) - JVM, JRE, JDK, bytecode
+- [docs/Design_Notes.md](Design_Notes.md) - OOP concepts & design patterns
 
-## Testing Instructions
+## Features Overview
 
-### Interactive Testing
-```bash
-java -cp bin com.airtribe.learntrack.ui.Main
-# Navigate through menus and test features
-```
+**Student Management**
+- Add/view/search/update/deactivate/activate/delete
 
-### Automated Testing
-```bash
-echo -e "1\n1\nJohn\nDoe\njohn@test.com\nBATCH-A\n8\n4\n" | \
-java -cp bin com.airtribe.learntrack.ui.Main
-```
+**Course Management**
+- Add/view/search/update/activate/deactivate/delete
 
-## What You Can Learn From This Code
+**Enrollment Management**
+- Enroll student in course
+- View enrollments (all/by student/by course)
+- Mark enrollment complete/cancelled
+- Prevent duplicates
 
-1. **Java Project Structure**: How to organize code into packages
-2. **Object-Oriented Design**: Encapsulation, inheritance, polymorphism
-3. **Service Layer Pattern**: Separation of business logic from UI
-4. **Exception Handling**: Custom exceptions and error management
-5. **Collections**: ArrayList for dynamic data storage
-6. **Menu Systems**: Building interactive console applications
-7. **Input Validation**: Handling user input safely
-8. **Clean Code**: Meaningful names, small methods, DRY principle
+## Next Steps
 
-## Next Steps (Future Enhancements)
-
-- [ ] Add file persistence (JSON/CSV serialization)
-- [ ] Implement database integration (SQLite/MySQL)
-- [ ] Create unit tests with JUnit
-- [ ] Add enum types for enrollment status
-- [ ] Implement search/filter capabilities
-- [ ] Add user authentication
-- [ ] Generate reports and statistics
-
-## Documentation Links
-
-- [Setup Instructions](docs/Setup_Instructions.md) - JDK setup
-- [JVM Basics](docs/JVM_Basics.md) - Java fundamentals
-- [Design Notes](docs/Design_Notes.md) - Architecture & decisions
-
-## Submission Ready ✅
-
-- Repository: Public GitHub repository
-- All code compiles and runs successfully
-- Comprehensive documentation included
-- Clean, readable, well-organized code
-- Full OOP principles demonstrated
-- Exception handling implemented
-- Menu-driven UI functional
-- All 100 marks requirements met
-
----
-**Status**: Complete ✅ | **Last Updated**: July 31, 2024
+- Database integration (replace ArrayList repositories)
+- JUnit test suite (services/repositories easily testable)
+- REST API wrapper (services already decoupled from UI)
+- File persistence (JSON/CSV export/import)
+- Advanced features (reporting, advanced search, authentication)

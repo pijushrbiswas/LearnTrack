@@ -2,8 +2,6 @@ package com.airtribe.learntrack.util;
 
 /**
  * Utility class for generating unique IDs using static members.
- * Demonstrates the use of static variables and static methods.
- * Static members are shared across all instances of the class.
  */
 public class IdGenerator {
     // Static fields for ID counters - shared across all instances
@@ -11,14 +9,11 @@ public class IdGenerator {
     private static int courseIdCounter = 200;
     private static int enrollmentIdCounter = 300;
 
-    // Private constructor to prevent instantiation
-    // This is a common pattern for utility classes
     private IdGenerator() {
     }
 
     /**
      * Generates and returns the next unique Student ID.
-     * Uses a static method that modifies static state.
      */
     public static int getNextStudentId() {
         return ++studentIdCounter;
