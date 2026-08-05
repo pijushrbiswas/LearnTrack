@@ -3,9 +3,9 @@ package com.airtribe.learntrack.service;
 import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
 import com.airtribe.learntrack.exception.InvalidInputException;
-import com.airtribe.learntrack.repository.StudentRepository;
 import com.airtribe.learntrack.util.InputValidator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -13,14 +13,10 @@ import java.util.List;
  * Contains business logic for CRUD operations on students.
  */
 public class StudentService {
-    private final StudentRepository studentRepository;
+    private final List<Student> students;
 
     public StudentService() {
-        this(new StudentRepository());
-    }
-
-    public StudentService(StudentRepository studentRepository) {
-        this.studentRepository = studentRepository;
+        this.students = new ArrayList<>();
     }
 
     /**
@@ -30,7 +26,7 @@ public class StudentService {
     public Student addStudent(String firstName, String lastName, String email, String batch) throws InvalidInputException {
         validateStudentDetails(firstName, lastName, email, batch);
         Student student = new Student(firstName, lastName, email, batch);
-        studentRepository.save(student);
+        students.add(student);
         return student;
     }
 
@@ -40,7 +36,7 @@ public class StudentService {
     public Student addStudent(String firstName, String lastName, String batch) throws InvalidInputException {
         validateStudentDetails(firstName, lastName, batch);
         Student student = new Student(firstName, lastName, batch);
-        studentRepository.save(student);
+        students.add(student);
         return student;
     }
 
@@ -49,25 +45,32 @@ public class StudentService {
      * Throws EntityNotFoundException if student not found.
      */
     public Student getStudentById(int studentId) throws EntityNotFoundException {
-        Student student = studentRepository.findById(studentId);
-        if (student == null) {
-            throw new EntityNotFoundException("Student with ID " + studentId + " not found.");
+        for (Student student : students) {
+            if (student.getId() == studentId) {
+                return student;
+            }
         }
-        return student;
+        throw new EntityNotFoundException("Student with ID " + studentId + " not found.");
     }
 
     /**
      * Returns all students in the system.
      */
     public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+        return new ArrayList<>(students);
     }
 
     /**
      * Returns all active students.
      */
     public List<Student> getAllActiveStudents() {
-        return studentRepository.findAllActive();
+        List<Student> activeStudents = new ArrayList<>();
+        for (Student student : students) {
+            if (student.isActive()) {
+                activeStudents.add(student);
+            }
+        }
+        return activeStudents;
     }
 
     /**
@@ -81,7 +84,6 @@ public class StudentService {
         student.setLastName(lastName);
         student.setEmail(email);
         student.setBatch(batch);
-        studentRepository.update(student);
         return student;
     }
 
@@ -107,7 +109,6 @@ public class StudentService {
     public void deactivateStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
         student.setActive(false);
-        studentRepository.update(student);
     }
 
     /**
@@ -116,20 +117,19 @@ public class StudentService {
     public void activateStudent(int studentId) throws EntityNotFoundException {
         Student student = getStudentById(studentId);
         student.setActive(true);
-        studentRepository.update(student);
     }
 
     /**
      * Returns the total number of students.
      */
     public int getTotalStudentCount() {
-        return studentRepository.count();
+        return students.size();
     }
 
     /**
      * Returns the number of active students.
      */
     public int getActiveStudentCount() {
-        return studentRepository.countActive();
+        return getAllActiveStudents().size();
     }
 }

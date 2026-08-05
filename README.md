@@ -1,12 +1,12 @@
 # LearnTrack - Student & Course Management System
 
-Core Java console application demonstrating OOP principles, collections, and service-based architecture.
+Core Java console application demonstrating OOP principles, collections, and a service-based architecture with in-memory `ArrayList` storage.
 
 ## Features
-- **Student Management**: CRUD operations with encapsulated Person/Student hierarchy
-- **Course Management**: Type-safe enrollment states via CourseStatus enum
-- **Enrollment System**: Composition-based design with EnrollmentStatus enum
-- **Repository Pattern**: Abstract data access layer for scalability
+- **Student Management**: Add, view, search, update, deactivate, and activate students
+- **Course Management**: Add, view, search, update, deactivate, and activate courses
+- **Enrollment System**: Enroll, view, complete, and cancel enrollments
+- **Storage**: In-memory `ArrayList` collections managed directly in the service layer
 - **Exception Handling**: Custom exceptions with try-catch blocks
 
 ## Project Structure
@@ -15,10 +15,9 @@ Core Java console application demonstrating OOP principles, collections, and ser
 src/com/airtribe/learntrack/
 ├── entity/           → Person (base), Student, Course, Enrollment
 ├── service/          → StudentService, CourseService, EnrollmentService
-├── repository/       → Repository<T,ID> interface + implementations
 ├── exception/        → EntityNotFoundException, InvalidInputException
 ├── constants/        → AppConstants, MenuOptions
-├── enums/            → CourseStatus, EnrollmentStatus
+├── enums/            → EnrollmentStatus
 ├── util/             → IdGenerator (static counters), InputValidator
 └── ui/               → Main.java (menu loop)
 ```
@@ -33,12 +32,11 @@ java -cp bin com.airtribe.learntrack.ui.Main
 
 ## Architecture
 
-**5-Layer Design**:
+**4-Layer Design**:
 1. **UI Layer** (Main.java) - Menu navigation
 2. **Service Layer** - Business logic (StudentService, CourseService, EnrollmentService)
-3. **Repository Layer** - Data access abstraction (StudentRepository, CourseRepository, EnrollmentRepository)
-4. **Entity Layer** - Domain objects (Student, Course, Enrollment)
-5. **Cross-cutting** - Constants, Enums, Exceptions, Utils
+3. **Entity Layer** - Domain objects (Student, Course, Enrollment)
+4. **Cross-cutting** - Constants, Enums, Exceptions, Utils
 
 ## OOP Concepts
 
@@ -78,9 +76,8 @@ public Student addStudent(String firstName, String lastName, String email, Strin
 List<Student> students = new ArrayList<>();
 ```
 
-**Enums**: Type-safe status values
+**Enums**: Type-safe enrollment status values
 ```java
-public enum CourseStatus { ACTIVE("Active"), INACTIVE("Inactive"); }
 public enum EnrollmentStatus { ACTIVE, COMPLETED, CANCELLED; }
 ```
 
@@ -95,19 +92,18 @@ try {
 }
 ```
 
-## Repository Pattern
+## In-Memory Storage
 
-Generic `Repository<T, ID>` interface:
-- Abstract data access layer
-- Allows ArrayList→Database migration without service changes
-- Implementations: StudentRepository, CourseRepository, EnrollmentRepository
+The application stores data directly in `ArrayList` collections inside:
+- `StudentService`
+- `CourseService`
+- `EnrollmentService`
 
 ## Design Patterns
 
 - **Service Pattern**: Business logic isolation
-- **Repository Pattern**: Data access abstraction (generic interface + implementations)
 - **Composition**: Enrollment composition over inheritance
-- **Dependency Injection**: Services inject repositories
+- **Collections**: Service-owned `ArrayList` storage
 
 ## Documentation
 
@@ -125,13 +121,13 @@ java -cp bin com.airtribe.learntrack.ui.Main
 
 **Windows**:
 ```bash
-javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\repository\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
+javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
 java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
 ## Code Metrics
 
-- 20 Java files, 9 packages
+- 15 Java files, 7 packages
 - ~2,680 LOC
 - 120+ methods
-- 4 entity classes, 3 services, 4 repositories, 2 custom exceptions, 2 utility classes, 2 enums, 2 constants files, 1 UI class
+- 4 entity classes, 3 services, 2 custom exceptions, 2 utility classes, 1 enum, 2 constants files, 1 UI class

@@ -6,10 +6,10 @@ import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.enums.EnrollmentStatus;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
 import com.airtribe.learntrack.exception.InvalidInputException;
-import com.airtribe.learntrack.repository.EnrollmentRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,18 +17,17 @@ import java.util.List;
  * Contains business logic for managing student-course enrollments.
  */
 public class EnrollmentService {
-    private final EnrollmentRepository enrollmentRepository;
+    private final List<Enrollment> enrollments;
     private final StudentService studentService;
     private final CourseService courseService;
 
     public EnrollmentService() {
-        this(new EnrollmentRepository(), new StudentService(), new CourseService());
+        this(new StudentService(), new CourseService());
     }
 
-    public EnrollmentService(EnrollmentRepository enrollmentRepository,
-                             StudentService studentService,
+    public EnrollmentService(StudentService studentService,
                              CourseService courseService) {
-        this.enrollmentRepository = enrollmentRepository;
+        this.enrollments = new ArrayList<>();
         this.studentService = studentService;
         this.courseService = courseService;
     }
@@ -53,7 +52,7 @@ public class EnrollmentService {
 
         int enrollmentId = IdGenerator.getNextEnrollmentId();
         Enrollment enrollment = new Enrollment(enrollmentId, studentId, courseId, enrollmentDate, EnrollmentStatus.ACTIVE);
-        enrollmentRepository.save(enrollment);
+        enrollments.add(enrollment);
         return enrollment;
     }
 
@@ -69,7 +68,7 @@ public class EnrollmentService {
             throw new InvalidInputException("Course with ID " + courseId + " is inactive and cannot accept enrollments.");
         }
 
-        if (enrollmentRepository.hasActiveEnrollment(studentId, courseId)) {
+        if (hasActiveEnrollmentInCourse(studentId, courseId)) {
             throw new InvalidInputException("Student is already enrolled in this course.");
         }
     }
@@ -79,39 +78,58 @@ public class EnrollmentService {
      * Throws EntityNotFoundException if enrollment not found.
      */
     public Enrollment getEnrollmentById(int enrollmentId) throws EntityNotFoundException {
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId);
-        if (enrollment == null) {
-            throw new EntityNotFoundException("Enrollment with ID " + enrollmentId + " not found.");
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getId() == enrollmentId) {
+                return enrollment;
+            }
         }
-        return enrollment;
+        throw new EntityNotFoundException("Enrollment with ID " + enrollmentId + " not found.");
     }
 
     /**
      * Gets all enrollments for a specific student.
      */
     public List<Enrollment> getEnrollmentsByStudentId(int studentId) {
-        return enrollmentRepository.findByStudentId(studentId);
+        List<Enrollment> studentEnrollments = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getStudentId() == studentId) {
+                studentEnrollments.add(enrollment);
+            }
+        }
+        return studentEnrollments;
     }
 
     /**
      * Gets all enrollments for a specific course.
      */
     public List<Enrollment> getEnrollmentsByCourseId(int courseId) {
-        return enrollmentRepository.findByCourseId(courseId);
+        List<Enrollment> courseEnrollments = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getCourseId() == courseId) {
+                courseEnrollments.add(enrollment);
+            }
+        }
+        return courseEnrollments;
     }
 
     /**
      * Returns all enrollments in the system.
      */
     public List<Enrollment> getAllEnrollments() {
-        return enrollmentRepository.findAll();
+        return new ArrayList<>(enrollments);
     }
 
     /**
      * Returns all active enrollments.
      */
     public List<Enrollment> getAllActiveEnrollments() {
-        return enrollmentRepository.findAllActive();
+        List<Enrollment> activeEnrollments = new ArrayList<>();
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getStatus() == EnrollmentStatus.ACTIVE) {
+                activeEnrollments.add(enrollment);
+            }
+        }
+        return activeEnrollments;
     }
 
     /**
@@ -129,7 +147,6 @@ public class EnrollmentService {
                     "Only active enrollments can change status. Current status: " + enrollment.getStatus().getDisplayName());
         }
         enrollment.setStatus(newStatus);
-        enrollmentRepository.update(enrollment);
     }
 
     /**
@@ -150,20 +167,27 @@ public class EnrollmentService {
      * Checks if a student is already enrolled in a course.
      */
     public boolean hasActiveEnrollmentInCourse(int studentId, int courseId) {
-        return enrollmentRepository.hasActiveEnrollment(studentId, courseId);
+        for (Enrollment enrollment : enrollments) {
+            if (enrollment.getStudentId() == studentId
+                    && enrollment.getCourseId() == courseId
+                    && enrollment.getStatus() == EnrollmentStatus.ACTIVE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Returns the total number of enrollments.
      */
     public int getTotalEnrollmentCount() {
-        return enrollmentRepository.count();
+        return enrollments.size();
     }
 
     /**
      * Returns the number of active enrollments.
      */
     public int getActiveEnrollmentCount() {
-        return enrollmentRepository.countActive();
+        return getAllActiveEnrollments().size();
     }
 }

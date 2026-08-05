@@ -2,13 +2,11 @@
 
 ## Architecture
 
-**5-Layer Design**:
+**4-Layer Design**:
 ```
 UI (Main.java)
     ↓ depends on
 Service Layer (StudentService, CourseService, EnrollmentService)
-    ↓ depends on
-Repository Layer (StudentRepository, CourseRepository, EnrollmentRepository)
     ↓ depends on
 Entity Layer (Person, Student, Course, Enrollment)
     ↓
@@ -17,10 +15,9 @@ Cross-cutting: Constants, Enums, Exceptions, Utilities
 
 **Layers**:
 - **UI**: Menu navigation, input/output
-- **Service**: Business logic (CRUD, validation)
-- **Repository**: Data access abstraction (generic interface with ArrayList implementation)
+- **Service**: Business logic plus in-memory `ArrayList` storage
 - **Entity**: Domain objects with encapsulation
-- **Cross-cutting**: Constants (MenuOptions, AppConstants), Enums (CourseStatus, EnrollmentStatus), Exceptions, Utils (IdGenerator, InputValidator)
+- **Cross-cutting**: Constants (MenuOptions, AppConstants), Enums (EnrollmentStatus), Exceptions, Utils (IdGenerator, InputValidator)
 
 ## OOP Concepts
 
@@ -43,8 +40,8 @@ public class Student extends Person {
 
 Constructor chaining with `super()`:
 ```java
-public Student(int id, String firstName, String lastName, String email, String batch) {
-    super(id, firstName, lastName, email);  // Call parent constructor
+public Student(String firstName, String lastName, String email, String batch) {
+    super(IdGenerator.getNextStudentId(), firstName, lastName, email);
     this.batch = batch;
 }
 ```
@@ -93,39 +90,29 @@ Avoids circular dependencies and maintains loose coupling.
 - Prevents `ClassCastException` at runtime (compile-time type checking)
 - Built-in methods: `add()`, `remove()`, `contains()`, `isEmpty()`
 
-**Usage in Repository**:
+**Usage in Services**:
 ```java
-public class StudentRepository implements Repository<Student, Integer> {
+public class StudentService {
     private List<Student> students = new ArrayList<>();
 }
 ```
-
-## Repository Pattern
-
-**Benefits**:
-- Abstracts data access (ArrayList now, database later)
-- Services don't depend on ArrayList directly
-- Generic interface: `Repository<T, ID>` with CRUD methods
-- Implementations swappable: `StudentRepository`, `DatabaseStudentRepository`, `FileRepository`
-
-**Current Implementations**: In-memory ArrayList
-**Future**: JPA/Hibernate, MongoDB, File I/O
 
 ## Enums
 
 **Type Safety**:
 ```java
-public enum CourseStatus {
+public enum EnrollmentStatus {
     ACTIVE("Active"),
-    INACTIVE("Inactive");
-    
+    COMPLETED("Completed"),
+    CANCELLED("Cancelled");
+
     private final String displayName;
-    CourseStatus(String displayName) { this.displayName = displayName; }
+    EnrollmentStatus(String displayName) { this.displayName = displayName; }
     public String getDisplayName() { return displayName; }
 }
 ```
 
-Replaces `String status` or `boolean active` with compile-time validation.
+Used for enrollment lifecycle values with compile-time validation.
 
 **Benefits**:
 - Compile-time type safety (no invalid values)
@@ -212,22 +199,21 @@ while (running) {
 | ArrayList (no DB) | Focus on Core Java OOP | SQLite, MySQL |
 | Static ID counters | Simple, demonstrates static members | UUID, DB sequences |
 | Composition (studentId) | Loose coupling, avoid circular refs | Direct object references |
-| Enum types | Type safety over strings | String-based status |
-| Repository abstraction | Data access separation | Direct ArrayList in services |
+| Enum types | Type safety for enrollment status | String-based status |
+| Direct ArrayList in services | Matches assignment expectations | Separate repository layer |
 | In-memory only | Learning focus, no persistence | File I/O, database |
 
 ## Key Learning Points
 
-1. **Layered Architecture**: Separation of concerns (UI → Service → Repository → Entity)
-2. **Generic Interfaces**: Repository<T, ID> for reusability
+1. **Layered Architecture**: Separation of concerns (UI → Service → Entity)
+2. **Collections**: Type-safe ArrayList with generics
 3. **Polymorphism**: Abstract behavior specialized in subclasses
 4. **Static Members**: Class-level state vs instance state
 5. **Exception Handling**: Custom exceptions for domain-specific errors
-6. **Collections**: Type-safe ArrayList with generics
-7. **Enums**: Type-safe alternatives to string/boolean constants
-8. **Constants**: Single source of truth for configuration
-9. **Composition**: Foreign keys instead of object embedding
-10. **Validation**: Centralized input checking
+6. **Enums**: Type-safe alternatives to string constants
+7. **Constants**: Single source of truth for configuration
+8. **Composition**: Foreign keys instead of object embedding
+9. **Validation**: Centralized input checking
 
 ---
 
@@ -285,7 +271,7 @@ try {
 ## Future Enhancements
 
 1. **File Persistence**: Save/load data from JSON or CSV files
-2. **Enum Types**: Use enums for enrollment status (ACTIVE, COMPLETED, CANCELLED)
+2. **Status Rules**: Expand enrollment lifecycle rules if needed
 3. **Search Features**: Filter students by batch, courses by name
 4. **Validation Improvements**: More robust email and input validation
 5. **Reports**: Generate statistics (students per course, courses per student)

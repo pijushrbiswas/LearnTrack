@@ -5,9 +5,6 @@ import com.airtribe.learntrack.entity.Enrollment;
 import com.airtribe.learntrack.entity.Student;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
 import com.airtribe.learntrack.exception.InvalidInputException;
-import com.airtribe.learntrack.repository.CourseRepository;
-import com.airtribe.learntrack.repository.EnrollmentRepository;
-import com.airtribe.learntrack.repository.StudentRepository;
 import com.airtribe.learntrack.service.CourseService;
 import com.airtribe.learntrack.service.EnrollmentService;
 import com.airtribe.learntrack.service.StudentService;
@@ -21,13 +18,9 @@ import java.util.Scanner;
  * Main class with menu-driven console UI for LearnTrack application.
  */
 public class Main {
-    private static StudentRepository studentRepository = new StudentRepository();
-    private static CourseRepository courseRepository = new CourseRepository();
-    private static EnrollmentRepository enrollmentRepository = new EnrollmentRepository();
-    private static StudentService studentService = new StudentService(studentRepository);
-    private static CourseService courseService = new CourseService(courseRepository);
-    private static EnrollmentService enrollmentService =
-            new EnrollmentService(enrollmentRepository, studentService, courseService);
+    private static StudentService studentService = new StudentService();
+    private static CourseService courseService = new CourseService();
+    private static EnrollmentService enrollmentService = new EnrollmentService(studentService, courseService);
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {

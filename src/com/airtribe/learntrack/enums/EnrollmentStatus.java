@@ -23,13 +23,16 @@ public enum EnrollmentStatus {
      */
     public static EnrollmentStatus fromString(String value) {
         if (value == null) {
-            return ACTIVE;
+            throw new IllegalArgumentException("Enrollment status cannot be null.");
         }
+
+        String normalizedValue = value.trim();
         for (EnrollmentStatus status : EnrollmentStatus.values()) {
-            if (status.name().equalsIgnoreCase(value) || status.displayName.equalsIgnoreCase(value)) {
+            if (status.name().equalsIgnoreCase(normalizedValue)
+                    || status.displayName.equalsIgnoreCase(normalizedValue)) {
                 return status;
             }
         }
-        return ACTIVE;
+        throw new IllegalArgumentException("Invalid enrollment status: " + value);
     }
 }

@@ -11,7 +11,7 @@ mkdir -p bin && javac -d bin src/com/airtribe/learntrack/**/*.java && java -cp b
 **Windows**:
 ```bash
 mkdir bin
-javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\repository\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
+javac -d bin src\com\airtribe\learntrack\entity\*.java src\com\airtribe\learntrack\service\*.java src\com\airtribe\learntrack\exception\*.java src\com\airtribe\learntrack\constants\*.java src\com\airtribe\learntrack\enums\*.java src\com\airtribe\learntrack\util\*.java src\com\airtribe\learntrack\ui\*.java
 java -cp bin com.airtribe.learntrack.ui.Main
 ```
 
@@ -24,7 +24,7 @@ java -cp bin com.airtribe.learntrack.ui.Main
 - Setup_Instructions.md + JVM_Basics.md
 
 **Package Structure (10 marks)**
-- 9 packages with proper access modifiers
+- 7 packages with proper access modifiers
 - Static ID generation in IdGenerator
 
 **OOP Implementation (40 marks)**
@@ -35,10 +35,10 @@ java -cp bin com.airtribe.learntrack.ui.Main
 
 **Application Logic (25 marks)**
 - Menu-driven console UI (Main.java, 500+ LOC)
-- Student: CRUD + activate/deactivate
-- Course: CRUD + activate/deactivate
+- Student: add/view/search/update/activate/deactivate
+- Course: add/view/search/update/activate/deactivate
 - Enrollment: enroll, view, complete, cancel
-- ArrayList for in-memory storage
+- ArrayList for in-memory storage in service classes
 
 **Exception Handling (10 marks)**
 - EntityNotFoundException (custom)
@@ -52,17 +52,11 @@ java -cp bin com.airtribe.learntrack.ui.Main
 - Setup_Instructions.md + JVM_Basics.md
 - Clean method names, small focused methods
 
-### Enterprise Features (Phase 2)
-
-**Repository Pattern**
-- Generic `Repository<T, ID>` interface
-- StudentRepository, CourseRepository, EnrollmentRepository
-- Scalable architecture (ArrayList → Database)
+### Implementation Notes
 
 **Type-Safe Enums**
-- `CourseStatus` (ACTIVE, INACTIVE)
 - `EnrollmentStatus` (ACTIVE, COMPLETED, CANCELLED)
-- `fromString()` converters, `getDisplayName()` methods
+- `fromString()` converter, `getDisplayName()` method
 
 **Constants Management**
 - `AppConstants`: Configuration values (ID ranges, messages)
@@ -71,10 +65,10 @@ java -cp bin com.airtribe.learntrack.ui.Main
 
 ### Code Metrics
 
-- 20 Java files, 9 packages, ~2,680 LOC
-- 4 entities, 3 services, 4 repositories
+- 15 Java files, 7 packages, ~2,600 LOC
+- 4 entities, 3 services
 - 2 custom exceptions, 2 utilities
-- 2 enum types, 2 constant files, 1 UI class
+- 1 enum type, 2 constant files, 1 UI class
 - 120+ methods total
 - 0 external dependencies (pure Core Java)
 
@@ -84,8 +78,6 @@ java -cp bin com.airtribe.learntrack.ui.Main
 UI Layer          Main.java (menu loop)
     ↓
 Service Layer     StudentService, CourseService, EnrollmentService
-    ↓
-Repository Layer  StudentRepository, CourseRepository, EnrollmentRepository
     ↓
 Entity Layer      Person, Student, Course, Enrollment
     ↓
@@ -102,9 +94,9 @@ Cross-cutting     Constants, Enums, Exceptions, Utilities
 | Static Members | IdGenerator.getNextStudentId() |
 | Method Overloading | addStudent(firstName, lastName, batch) overloads |
 | Collections | List<Student> students = new ArrayList<>(); |
-| Enums | CourseStatus.ACTIVE, EnrollmentStatus.COMPLETED |
+| Enums | EnrollmentStatus.COMPLETED |
 | Exception Handling | try-catch with EntityNotFoundException |
-| Repository Pattern | Data access abstraction via interface |
+| Collections | ArrayList storage inside services |
 | Constants | MenuOptions, AppConstants for configuration |
 
 ## Documentation Files
@@ -117,10 +109,10 @@ Cross-cutting     Constants, Enums, Exceptions, Utilities
 ## Features Overview
 
 **Student Management**
-- Add/view/search/update/deactivate/activate/delete
+- Add/view/search/update/deactivate/activate
 
 **Course Management**
-- Add/view/search/update/activate/deactivate/delete
+- Add/view/search/update/activate/deactivate
 
 **Enrollment Management**
 - Enroll student in course
@@ -130,8 +122,8 @@ Cross-cutting     Constants, Enums, Exceptions, Utilities
 
 ## Next Steps
 
-- Database integration (replace ArrayList repositories)
-- JUnit test suite (services/repositories easily testable)
+- Database integration
+- JUnit test suite for service logic
 - REST API wrapper (services already decoupled from UI)
 - File persistence (JSON/CSV export/import)
 - Advanced features (reporting, advanced search, authentication)

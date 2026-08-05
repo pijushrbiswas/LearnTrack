@@ -3,10 +3,10 @@ package com.airtribe.learntrack.service;
 import com.airtribe.learntrack.entity.Course;
 import com.airtribe.learntrack.exception.EntityNotFoundException;
 import com.airtribe.learntrack.exception.InvalidInputException;
-import com.airtribe.learntrack.repository.CourseRepository;
 import com.airtribe.learntrack.util.IdGenerator;
 import com.airtribe.learntrack.util.InputValidator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,14 +14,10 @@ import java.util.List;
  * Contains business logic for CRUD operations on courses.
  */
 public class CourseService {
-    private final CourseRepository courseRepository;
+    private final List<Course> courses;
 
     public CourseService() {
-        this(new CourseRepository());
-    }
-
-    public CourseService(CourseRepository courseRepository) {
-        this.courseRepository = courseRepository;
+        this.courses = new ArrayList<>();
     }
 
     /**
@@ -32,7 +28,7 @@ public class CourseService {
         validateCourseDetails(courseName, description, durationInWeeks);
         int courseId = IdGenerator.getNextCourseId();
         Course course = new Course(courseId, courseName, description, durationInWeeks, true);
-        courseRepository.save(course);
+        courses.add(course);
         return course;
     }
 
@@ -43,7 +39,7 @@ public class CourseService {
         validateCourseNameAndDuration(courseName, durationInWeeks);
         int courseId = IdGenerator.getNextCourseId();
         Course course = new Course(courseId, courseName, durationInWeeks);
-        courseRepository.save(course);
+        courses.add(course);
         return course;
     }
 
@@ -52,25 +48,32 @@ public class CourseService {
      * Throws EntityNotFoundException if course not found.
      */
     public Course getCourseById(int courseId) throws EntityNotFoundException {
-        Course course = courseRepository.findById(courseId);
-        if (course == null) {
-            throw new EntityNotFoundException("Course with ID " + courseId + " not found.");
+        for (Course course : courses) {
+            if (course.getId() == courseId) {
+                return course;
+            }
         }
-        return course;
+        throw new EntityNotFoundException("Course with ID " + courseId + " not found.");
     }
 
     /**
      * Returns all courses in the system.
      */
     public List<Course> getAllCourses() {
-        return courseRepository.findAll();
+        return new ArrayList<>(courses);
     }
 
     /**
      * Returns all active courses.
      */
     public List<Course> getAllActiveCourses() {
-        return courseRepository.findAllActive();
+        List<Course> activeCourses = new ArrayList<>();
+        for (Course course : courses) {
+            if (course.isActive()) {
+                activeCourses.add(course);
+            }
+        }
+        return activeCourses;
     }
 
     /**
@@ -84,7 +87,6 @@ public class CourseService {
         course.setCourseName(courseName);
         course.setDescription(description);
         course.setDurationInWeeks(durationInWeeks);
-        courseRepository.update(course);
         return course;
     }
 
@@ -112,7 +114,6 @@ public class CourseService {
     public void deactivateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
         course.setActive(false);
-        courseRepository.update(course);
     }
 
     /**
@@ -121,20 +122,19 @@ public class CourseService {
     public void activateCourse(int courseId) throws EntityNotFoundException {
         Course course = getCourseById(courseId);
         course.setActive(true);
-        courseRepository.update(course);
     }
 
     /**
      * Returns the total number of courses.
      */
     public int getTotalCourseCount() {
-        return courseRepository.count();
+        return courses.size();
     }
 
     /**
      * Returns the number of active courses.
      */
     public int getActiveCourseCount() {
-        return courseRepository.countActive();
+        return getAllActiveCourses().size();
     }
 }
