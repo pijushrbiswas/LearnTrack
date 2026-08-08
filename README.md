@@ -38,6 +38,96 @@ java -cp bin com.airtribe.learntrack.ui.Main
 3. **Entity Layer** - Domain objects (Student, Course, Enrollment)
 4. **Cross-cutting** - Constants, Enums, Exceptions, Utils
 
+## Class Diagram
+
+```mermaid
+classDiagram
+    class Person {
+      -int id
+      -String firstName
+      -String lastName
+      -String email
+      +getDisplayName() String
+    }
+
+    class Student {
+      -String batch
+      -boolean active
+    }
+
+    class Course {
+      -int id
+      -String courseName
+      -String description
+      -int durationInWeeks
+      -boolean active
+    }
+
+    class Enrollment {
+      -int id
+      -int studentId
+      -int courseId
+      -LocalDate enrollmentDate
+      -EnrollmentStatus status
+    }
+
+    class EnrollmentStatus {
+      <<enumeration>>
+      ACTIVE
+      COMPLETED
+      CANCELLED
+    }
+
+    class StudentService {
+      -List~Student~ students
+    }
+
+    class CourseService {
+      -List~Course~ courses
+    }
+
+    class EnrollmentService {
+      -List~Enrollment~ enrollments
+      -StudentService studentService
+      -CourseService courseService
+    }
+
+    class Main
+    class InputValidator
+    class IdGenerator
+    class EntityNotFoundException
+    class InvalidInputException
+
+    Person <|-- Student
+    Enrollment --> EnrollmentStatus
+
+    StudentService o-- "0..*" Student
+    CourseService o-- "0..*" Course
+    EnrollmentService o-- "0..*" Enrollment
+
+    EnrollmentService --> StudentService
+    EnrollmentService --> CourseService
+
+    Main --> StudentService
+    Main --> CourseService
+    Main --> EnrollmentService
+    Main ..> InputValidator
+
+    Student ..> IdGenerator
+    CourseService ..> IdGenerator
+    EnrollmentService ..> IdGenerator
+
+    StudentService ..> InputValidator
+    CourseService ..> InputValidator
+
+    StudentService ..> EntityNotFoundException
+    StudentService ..> InvalidInputException
+    CourseService ..> EntityNotFoundException
+    CourseService ..> InvalidInputException
+    EnrollmentService ..> EntityNotFoundException
+    EnrollmentService ..> InvalidInputException
+```
+
 ## OOP Concepts
 
 **Encapsulation**: Private fields + public accessors
